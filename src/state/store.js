@@ -29,7 +29,7 @@ let RESETTING=false;
 export const isResetting=()=>RESETTING;
 export function setState(next){S=normalize(next);return S;}
 export function hardReset(){RESETTING=true;try{hooks.beforeReset?.()}catch(e){}try{[KEY,OLD_KEY,LEGACY_KEY].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>/^isfahan\./.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}location.replace(location.pathname+location.search)}
-export function save(){if(RESETTING)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){hooks.onSaveError?.('ذخیره‌سازی محلی پر است؛ چند عکس قدیمی را حذف کن.')}}
+export function save(){if(RESETTING)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){hooks.onSaveError?.('پیشرفتت ذخیره نشد؛ فضای مرورگر را بررسی کن و مطمئن شو ذخیره‌سازی فعال است.')}}
 export function load(){
  let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){try{d=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(d&&d.v===9)S=null}catch(e){d=null}}

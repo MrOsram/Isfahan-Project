@@ -19,7 +19,7 @@ export function initChopController(nextDeps) {
     S.chop.best = Math.max(S.chop.best || 0, sc);
     S.day.chop = (S.day.chop || 0) + 1;
     if (sc > 0 && S.day.chop <= 5) grant({ coins: Math.min(80, Math.floor(sc / 2)), xp: Math.min(20, Math.floor(sc / 5)) });
-    else { save(); if (sc > 0) toast("سقف جایزهٔ امروز برای چوب‌شکن پر شد؛ باز هم بازی کن و رکورد بزن!"); }
+    else { save(); if (sc > 0) toast("جایزهٔ امروز چوب‌شکن رو گرفتی! دوباره بازی کن و برای ثبت رکورد تازه تلاش کن."); }
   });
 }
 

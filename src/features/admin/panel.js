@@ -62,7 +62,7 @@ function saveState(){
   return true;
  }catch(e){
   console.error('Save error', e);
-  try{ toast('ذخیره‌سازی انجام نشد؛ حافظهٔ مرورگر پر یا غیرفعال است. تصاویر حجیم را کم کنید.', 'warn'); }catch(_){}
+  try{ toast('ذخیره‌سازی انجام نشد؛ حافظهٔ مرورگر پر یا غیرفعال است. چند تصویر حجیم را حذف کنید و دوباره تلاش کنید.', 'warn'); }catch(_){}
   return false;
  }
 }
@@ -166,7 +166,7 @@ function getSubState(sid){
 /* ---------- Pure JS QR Encoder (Reed-Solomon Math) ---------- */
 function qrPngExport(text, filename = "menu-qr.png", color = "#14202B"){
  try { downloadQrPng(text, filename, color); }
- catch(e){ toast("خطا در ایجاد تصویر QR", "warn"); }
+ catch(e){ toast("ساخت تصویر QR ممکن نشد؛ دوباره تلاش کنید.", "warn"); }
 }
 
 function getAppBase(){
@@ -209,7 +209,7 @@ function renderTab(tab = currentTab){
 
  if(!active && tab !== 'plan'){
   tab = 'plan';
-  toast('برای دسترسی به پنل مدیریت، ابتدا یکی از پلن‌های اشتراک را فعال کنید.', 'warn');
+  toast('برای استفاده از پنل مدیریت، لطفاً یکی از پلن‌های اشتراک را فعال کنید.', 'warn');
  }
 
  currentTab = tab;
@@ -233,7 +233,7 @@ function renderPlanTab(container){
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
    <div>
     <strong>دسترسی به پنل مدیریت فعلاً غیرفعال است:</strong>
-    این کسب‌وکار در حال حاضر اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به بخش‌های مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، لطفاً یکی از پلن‌های ۳۰روزهٔ زیر را انتخاب و فعال کنید.
+    این کسب‌وکار اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، یکی از پلن‌های ۳۰روزهٔ زیر را انتخاب و فعال کنید.
    </div>
   </div>` : '';
 
@@ -250,7 +250,7 @@ function renderPlanTab(container){
     <p>
      ${active
        ? `اعتبار اشتراک فعلی شما تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b> است (بدون تمدید اجباری).`
-       : 'با فعال‌سازی یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فوراً در دسترس مشتریان قرار می‌گیرد.'}
+       : 'با فعال‌کردن یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فوراً در دسترس مشتری‌ها قرار می‌گیرد.'}
     </p>
     ${upcoming.length ? `<div style="margin-top:10px;font-size:.84rem;color:var(--teal-ink);font-weight:800">
       دورهٔ بعدی رزرو شده در صف: پلن ${PLANS.find(p=>p.id===upcoming[0].plan)?.name||upcoming[0].plan} از ${new Date(upcoming[0].start).toLocaleDateString('fa-IR')} تا ${new Date(upcoming[0].end).toLocaleDateString('fa-IR')}
@@ -265,7 +265,7 @@ function renderPlanTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">پلن‌های اشتراک ۳۰ روزه منوی دیجیتال</h2>
-     <p class="card-subtitle">دورهٔ ۳۰روزهٔ مستقل، بدون تمدید اجباری؛ دوره‌های بعدی هم به‌صورت خودکار در صف قرار می‌گیرند.</p>
+     <p class="card-subtitle">هر دوره ۳۰ روز است و تمدید خودکار ندارد. اگر اشتراک فعالی داشته باشید، دورهٔ بعدی به‌صورت خودکار در صف قرار می‌گیرد.</p>
     </div>
    </div>
    <div class="plans-grid">
@@ -359,7 +359,7 @@ function choosePlan(planId){
  const M = appState.menuSubscription;
 
  if(M.invoices.some(i => i.sid === currentSid && !i.paid && !i.canceled)){
-  return toast('یک صورتحساب باز و پرداخت‌نشده دارید. ابتدا آن را پرداخت یا لغو کنید.', 'warn');
+  return toast('یک صورتحساب پرداخت‌نشده دارید؛ ابتدا آن را پرداخت یا لغو کنید.', 'warn');
  }
 
  modal({
@@ -401,7 +401,7 @@ function choosePlan(planId){
      };
      M.invoices.push(inv);
      saveState();
-     toast(`صورتحساب برای پلن ${plan.name} صادر شد؛ آماده پرداخت آزمایشی.`);
+     toast(`صورتحساب پلن ${plan.name} صادر شد؛ حالا می‌توانید پرداخت آزمایشی را انجام دهید.`);
      renderTab('plan');
     }
    }
@@ -469,7 +469,7 @@ function payInvoiceSim(invId){
       invoice: inv.id
      });
      saveState();
-     toast('پرداخت آزمایشی موفق بود؛ اشتراک منو فعال شد.');
+     toast('پرداخت آزمایشی ثبت شد و اشتراک منوی دیجیتال فعال شد.');
      renderTab('plan');
     }
    }
@@ -564,16 +564,16 @@ function openCategoryModal(){
      </div>
     </div>
    `;
-  }).join('') || '<div style="text-align:center;color:var(--muted);padding:14px">هیچ دسته‌بندی فعالی وجود ندارد.</div>';
+  }).join('') || '<div style="text-align:center;color:var(--muted);padding:14px">هنوز دسته‌ای برای محصولات ثبت نشده است.</div>';
  };
 
  const m = modal({
-  title: 'مدیریت دسته‌بندی‌های منو',
+  title: 'مدیریت دسته‌های منو',
   wide: true,
   body: `
    <div style="margin-bottom:16px">
     <div class="cat-input-row" style="display:flex;gap:8px;margin-bottom:12px">
-     <input type="text" class="form-control" id="newCatInp" placeholder="نام دسته‌بندی جدید (مثال: نوشیدنی گرم، دسر)..." style="flex:1">
+     <input type="text" class="form-control" id="newCatInp" placeholder="نام دستهٔ جدید؛ مثلاً نوشیدنی گرم یا دسر" style="flex:1">
      <button class="btn teal" id="addCatBtn">افزودن دسته</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto" id="catItemsWrap">
@@ -604,7 +604,7 @@ function openCategoryModal(){
       if((p.sec || 'عمومی') === oldName) p.sec = trimmed;
      });
      saveState();
-     toast(`دسته‌بندی «${oldName}» به «${trimmed}» تغییر یافت.`);
+     toast(`نام دستهٔ «${oldName}» به «${trimmed}» تغییر کرد.`);
      refresh();
     }
    };
@@ -614,12 +614,12 @@ function openCategoryModal(){
    b.onclick = () => {
     const cat = b.dataset.catDel;
     const count = prods.filter(p => (p.sec || 'عمومی') === cat).length;
-    if(confirm(`از حذف دسته «${cat}» مطمئن هستید؟ ${count > 0 ? `(${count} محصول به دسته عمومی منتقل می‌شود)` : ''}`)){
+    if(confirm(`دستهٔ «${cat}» حذف شود؟ ${count > 0 ? `(${count} محصول به دستهٔ عمومی منتقل می‌شود)` : ''}`)){
      prods.forEach(p => {
       if((p.sec || 'عمومی') === cat) p.sec = 'عمومی';
      });
      saveState();
-     toast(`دسته‌بندی «${cat}» حذف شد.`);
+     toast(`دستهٔ منو «${cat}» حذف شد.`);
      refresh();
     }
    };
@@ -667,10 +667,10 @@ function openCategoryModal(){
  m.querySelector('#addCatBtn')?.addEventListener('click', () => {
   const inp = m.querySelector('#newCatInp');
   const val = inp?.value.trim();
-  if(!val) return toast('نام دسته‌بندی را وارد کنید.', 'warn');
+  if(!val) return toast('نام دسته را وارد کنید.', 'warn');
   const cats = getCategories();
-  if(cats.includes(val)) return toast('این دسته‌بندی از قبل وجود دارد.', 'warn');
-  if(prods.length >= productLimit()) return toast('سقف ۸۰ محصول پلن پایه پر شده است؛ برای افزودن بیشتر پلن را ارتقا دهید.', 'warn');
+  if(cats.includes(val)) return toast('این دسته از قبل وجود دارد.', 'warn');
+  if(prods.length >= productLimit()) return toast('در پلن پایه حداکثر ۸۰ محصول می‌توانید ثبت کنید. برای افزودن محصول بیشتر، پلن را ارتقا دهید.', 'warn');
   prods.push({
    id: 'p_' + currentSid + '_' + Date.now().toString(36),
    title: 'محصول جدید ' + val,
@@ -681,7 +681,7 @@ function openCategoryModal(){
   });
   saveState();
   inp.value = '';
-  toast(`دسته‌بندی «${val}» ایجاد شد.`);
+  toast(`دستهٔ «${val}» ایجاد شد.`);
   refresh();
  });
 
@@ -706,12 +706,12 @@ function renderProductsTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">محصولات منو (${fa(prods.length)} محصول)</h2>
-     <p class="card-subtitle">تغییر فوری قیمت، ناموجود کردن با یک کلیک، ترتیب‌بندی و ویرایش کامل اطلاعات</p>
+     <p class="card-subtitle">قیمت‌ها را تغییر دهید، موجودی را به‌روز کنید و محصولات را مرتب یا ویرایش کنید.</p>
     </div>
     <div style="display:flex;gap:8px">
      <button class="btn ghost" id="manageCatsBtn">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
-      مدیریت دسته‌بندی‌ها
+      مدیریت دسته‌ها
      </button>
      <button class="btn teal" id="addNewProdBtn">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -722,7 +722,7 @@ function renderProductsTab(container){
 
    <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
     <div style="flex:1;min-width:240px">
-     <input type="search" class="form-control" id="prodSearchInp" aria-label="جستجوی محصول" placeholder="جستجو در نام و توضیحات محصول..." value="${esc(productSearchQuery)}">
+     <input type="search" class="form-control" id="prodSearchInp" aria-label="جستجوی محصول" placeholder="جستجو در نام و توضیحات محصول…" value="${esc(productSearchQuery)}">
     </div>
     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px" id="prodCatChips">
      ${sections.map(s => `
@@ -748,7 +748,7 @@ function renderProductsTab(container){
      </thead>
      <tbody>
       ${filtered.length === 0
-        ? `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">محصولی یافت نشد.</td></tr>`
+        ? `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">محصولی با این عبارت پیدا نشد.</td></tr>`
         : filtered.map((item, idx) => `
         <tr class="${item.avail === 0 ? 'na' : ''}">
          <td data-th="تصویر" class="td-thumb">
@@ -765,10 +765,10 @@ function renderProductsTab(container){
          </td>
          <td data-th="دسته منو"><span class="pill">${esc(item.sec || 'عمومی')}</span></td>
          <td data-th="قیمت (تومان)">
-          <input class="price-input" type="text" inputmode="numeric" aria-label="قیمت ${esc(item.title)}" value="${fa(item.price)}" data-pid="${item.id}" title="قیمت را تغییر داده و کلیک بیرون بزنید">
+          <input class="price-input" type="text" inputmode="numeric" aria-label="قیمت ${esc(item.title)}" value="${fa(item.price)}" data-pid="${item.id}" title="قیمت را تغییر دهید و Enter بزنید یا بیرون از کادر کلیک کنید.">
          </td>
          <td data-th="موجود">
-          <label class="switch" title="تغییر وضعیت موجودی">
+          <label class="switch" title="تغییر وضعیت موجودی محصول">
            <input type="checkbox" ${item.avail !== 0 ? 'checked' : ''} data-avail-pid="${item.id}" aria-label="موجودی ${esc(item.title)}">
            <span class="slider"></span>
           </label>
@@ -821,7 +821,7 @@ function renderProductsTab(container){
      toast('قیمت محصول به‌روز شد.');
     }
    } else {
-    toast('قیمت نامعتبر است؛ مقدار قبلی حفظ شد.', 'warn');
+    toast('قیمت واردشده معتبر نیست؛ قیمت قبلی تغییر نکرد.', 'warn');
    }
    inp.value = fa(p.price);
    markFieldClean(inp);
@@ -900,7 +900,7 @@ function openProductModal(pid = null){
       <input type="checkbox" id="pPop" aria-label="محصول ویژه و محبوب" ${p?.pop ? 'checked' : ''}>
       <span class="slider"></span>
      </label>
-     <span style="font-size:.88rem;font-weight:800">علامت‌گذاری به عنوان محصول ویژه و محبوب منو</span>
+     <span style="font-size:.88rem;font-weight:800">علامت‌گذاری به عنوان محصول محبوب منو</span>
     </div>
 
     <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
@@ -908,7 +908,7 @@ function openProductModal(pid = null){
       <input type="checkbox" id="pAvail" aria-label="محصول موجود است" ${p ? (p.avail !== 0 ? 'checked' : '') : 'checked'}>
       <span class="slider"></span>
      </label>
-     <span style="font-size:.88rem;font-weight:800">این محصول موجود است و در منو نمایش داده می‌شود</span>
+     <span style="font-size:.88rem;font-weight:800">این محصول موجود است و در منو نمایش داده می‌شود.</span>
     </div>
    </form>
   `,
@@ -941,7 +941,7 @@ function openProductModal(pid = null){
       if(pop) p.pop = 1; else delete p.pop;
       if(photoData) p.img = photoData;
      } else {
-      if(prods.length >= productLimit()) return toast('سقف ۸۰ محصول پلن پایه پر شده است؛ برای افزودن بیشتر پلن را ارتقا دهید.', 'warn');
+      if(prods.length >= productLimit()) return toast('در پلن پایه حداکثر ۸۰ محصول می‌توانید ثبت کنید. برای افزودن محصول بیشتر، پلن را ارتقا دهید.', 'warn');
       prods.unshift({
        id: 'p_' + currentSid + '_' + Date.now().toString(36),
        title,
@@ -968,8 +968,8 @@ function openProductModal(pid = null){
  imgInp?.addEventListener('change', () => {
   const file = imgInp.files?.[0];
   if(!file) return;
-  if(!file.type.startsWith('image/')) return toast('فقط فایل تصویری مجاز است.', 'warn');
-  if(file.size > 15 * 1024 * 1024) return toast('حجم تصویر بیش از ۱۵ مگابایت است.', 'warn');
+  if(!file.type.startsWith('image/')) return toast('لطفاً یک فایل تصویری انتخاب کنید.', 'warn');
+  if(file.size > 15 * 1024 * 1024) return toast('حجم تصویر بیشتر از ۱۵ مگابایت است؛ لطفاً تصویر کم‌حجم‌تری انتخاب کنید.', 'warn');
   const reader = new FileReader();
   reader.onload = e => {
    const img = new Image();
@@ -990,7 +990,7 @@ function openProductModal(pid = null){
     const prev = m.querySelector('#pPreviewImg');
     if(prev) prev.src = photoData;
    };
-   img.onerror = () => toast('این تصویر قابل خواندن نیست.', 'warn');
+   img.onerror = () => toast('خواندن این تصویر ممکن نشد؛ فایل دیگری را امتحان کنید.', 'warn');
    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
@@ -1006,7 +1006,7 @@ function deleteProduct(pid){
   title: 'حذف محصول از منو',
   body: `
    <p style="margin:0 0 10px;font-size:.92rem;line-height:1.6">
-    آیا از حذف محصول <b>«${esc(p.title)}»</b> از منوی دیجیتال اطمینان دارید؟
+    محصول <b>«${esc(p.title)}»</b> از منوی دیجیتال حذف شود؟
    </p>
    <p style="margin:0;font-size:.82rem;color:var(--danger)">
     ⚠️ این عملیات قابل بازگشت نیست.
@@ -1048,8 +1048,8 @@ function renderThemeTab(container){
     <div class="card">
      <div class="card-header">
       <div>
-       <h2 class="card-title">قالب ظاهری منوی عمومی</h2>
-       <p class="card-subtitle">انتخاب سبک طراحی متناسب با فضای کافه یا رستوران</p>
+       <h2 class="card-title">قالب منوی مشتریان</h2>
+       <p class="card-subtitle">قالبی متناسب با حال‌وهوای کافه یا رستورانتان انتخاب کنید.</p>
       </div>
      </div>
      <div class="tpl-selector">
@@ -1082,7 +1082,7 @@ function renderThemeTab(container){
       </div>
      </div>
 
-     <label style="font-size:.88rem;font-weight:800;display:block">رنگ سازمانی و تأکیدی منو:</label>
+     <label style="font-size:.88rem;font-weight:800;display:block">رنگ اصلی منو:</label>
      <div class="swatches-bar">
       ${accents.map(c => `
        <button class="color-swatch ${cfg.acc === c ? 'on' : ''}" style="background:${c}" data-set-acc="${c}" aria-label="رنگ ${c}" aria-pressed="${cfg.acc === c}"></button>
@@ -1093,13 +1093,13 @@ function renderThemeTab(container){
     <div class="card">
      <div class="card-header">
       <div>
-       <h2 class="card-title">اطلاعات سربرگ و تماس منو</h2>
-       <p class="card-subtitle">این اطلاعات در بالای منوی عمومی به مشتریان نمایش داده می‌شود</p>
+       <h2 class="card-title">اطلاعات منو و راه‌های تماس</h2>
+       <p class="card-subtitle">این اطلاعات در بالای منو به مشتری‌ها نمایش داده می‌شود.</p>
       </div>
      </div>
      <form id="storeInfoForm" data-prevent-submit>
       <div class="form-group">
-       <label for="cfgPhone">شماره تماس مستقیم مشتریان</label>
+       <label for="cfgPhone">شماره تماسی که مشتری‌ها می‌بینند</label>
        <input type="tel" inputmode="tel" class="form-control" id="cfgPhone" value="${esc(cfg.phone || store.phone)}">
       </div>
       <div class="form-group">
@@ -1117,7 +1117,7 @@ function renderThemeTab(container){
 
    <div>
     <div style="text-align:center;margin-bottom:8px">
-     <b style="font-size:.9rem">پیش‌نمایش زنده در موبایل مشتری</b>
+     <b style="font-size:.9rem">پیش‌نمایش منو روی گوشی مشتری</b>
     </div>
     <div class="phone-preview">
      <div class="dm-view t-${cfg.tpl}" style="--acc:${cfg.acc};font-size:.82rem">
@@ -1171,7 +1171,7 @@ function renderQrTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">کد QR و استند اختصاصی منو</h2>
-     <p class="card-subtitle">کد QR را دانلود کنید یا طرح استند رومیزی را برای چاپ آماده کنید.</p>
+     <p class="card-subtitle">کد QR را دانلود کنید یا استند رومیزی را برای چاپ آماده کنید.</p>
     </div>
    </div>
 
@@ -1184,7 +1184,7 @@ function renderQrTab(container){
     <div>
      <h3 style="margin:0 0 8px;font-size:1.3rem">${esc(store.name)}</h3>
      <p style="margin:0 0 16px;color:var(--muted);font-size:.9rem;line-height:1.6">
-      مشتری با دوربین موبایل کد را اسکن می‌کند و مستقیم وارد منوی تمام‌صفحه شما می‌شود؛ بدون نیاز به نصب اپلیکیشن.
+      مشتری‌ها با اسکن کد، منوی تمام‌صفحهٔ شما را می‌بینند؛ برای دیدن منو نیازی به نصب برنامه ندارند.
      </p>
 
      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;margin-bottom:16px;direction:ltr">
@@ -1221,7 +1221,7 @@ function renderQrTab(container){
 
  document.getElementById('downloadPngBtn')?.addEventListener('click', () => {
   qrPngExport(menuUrl, `qr-${currentSid}.png`, accColor);
-  toast('تصویر کد QR دانلود شد.');
+  toast('تصویر کد QR دانلود شد و آمادهٔ چاپ است.');
  });
 
  document.getElementById('printStandBtn')?.addEventListener('click', () => {
@@ -1262,7 +1262,7 @@ function renderQrTab(container){
     </div>
     <div class="stand-card">
      <h1>${esc(store.name)}</h1>
-     <p>برای مشاهده منوی دیجیتال و قیمت‌های لحظه‌ای، کد زیر را با دوربین گوشی اسکن کنید</p>
+     <p>برای دیدن منو و قیمت‌های به‌روز، کد را با دوربین گوشی اسکن کنید.</p>
      ${svgCode}
      <b>منوی دیجیتال شهر اصفهان</b>
      <small>${esc(menuUrl)}</small>
@@ -1316,7 +1316,7 @@ function renderClubTab(container){
     <strong>${fa(visits.length)}</strong>
    </div>
    <div class="club-metric-card">
-    <span>کدهای صادرشده فعال</span>
+    <span>کدهای خرید معتبر</span>
     <strong>${fa(issued.length)}</strong>
    </div>
    <div class="club-metric-card">
@@ -1332,8 +1332,8 @@ function renderClubTab(container){
   <div class="card" style="margin-bottom:24px">
    <div class="card-header">
     <div>
-     <h2 class="card-title">تأیید خرید حضوری مشتری (جم لایف)</h2>
-     <p class="card-subtitle">کد یک‌بارمصرف مشتری (با پیشوند JL) را وارد کنید؛ خرید حضوری بدون کارمزد پلتفرم و بدون نیاز به ثبت مبلغ فاکتور تأیید می‌شود.</p>
+     <h2 class="card-title">تأیید خرید حضوری مشتری</h2>
+     <p class="card-subtitle">کد یک‌بارمصرف مشتری (با پیشوند JL) را وارد کنید. برای تأیید خرید، ثبت مبلغ فاکتور لازم نیست و خرید حضوری هم کارمزد ندارد.</p>
     </div>
    </div>
    <form id="verifyTokenForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -1351,8 +1351,8 @@ function renderClubTab(container){
   <div class="card" style="margin-bottom:24px">
    <div class="card-header">
     <div>
-     <h2 class="card-title">کد QR ثابت کنار صندوق (ویژه مشتریان)</h2>
-     <p class="card-subtitle">این کد QR را چاپ کنید و کنار صندوق بگذارید. مشتری‌ها با اسکن آن وارد باشگاه مشتریان می‌شوند و می‌توانند کد خرید بگیرند.</p>
+     <h2 class="card-title">کد QR باشگاه مشتریان برای کنار صندوق</h2>
+     <p class="card-subtitle">این کد QR را چاپ کنید و کنار صندوق بگذارید تا مشتری‌ها با اسکن آن وارد باشگاه شوند و کد خریدشان را دریافت کنند.</p>
     </div>
    </div>
    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--surface2);padding:18px;border-radius:var(--r);border:1px dashed var(--line)">
@@ -1397,7 +1397,7 @@ function renderClubTab(container){
     </div>
    </div>
    <div style="background:var(--surface2);padding:14px;border-radius:var(--r);border:1px solid var(--line);margin-bottom:14px;font-size:.85rem;line-height:1.6">
-    <p style="margin:0 0 8px"><b>قوانین همکاری تجاری:</b> برای خرید حضوری با کد مشتری، کارمزد یا کمیسیونی دریافت نمی‌شود. کمیسیون سفارش‌های آنلاین ۵٪ است و تسویه‌حساب پس از تأیید تحویل سفارش انجام می‌شود.</p>
+    <p style="margin:0 0 8px"><b>قوانین همکاری تجاری:</b> خرید حضوری با کد مشتری کارمزد ندارد. کمیسیون سفارش‌های آنلاین ۵٪ است و تسویه‌حساب پس از تأیید تحویل سفارش انجام می‌شود.</p>
     <div style="display:flex;align-items:center;gap:8px">
      <span class="pill ${acceptance ? 'active' : ''}">${acceptance ? '✓ شرایط همکاری پذیرفته شده است' : 'شرایط هنوز ثبت نشده'}</span>
      ${acceptance ? `<small class="muted">پذیرنده: ${esc(acceptance.name)}</small>` : ''}
@@ -1409,12 +1409,12 @@ function renderClubTab(container){
      <input type="text" id="legalNameInput" value="${esc(onboarding.legalName || '')}" placeholder="نام و نام خانوادگی" style="width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--r);font-size:.9rem" required minlength="3">
     </div>
     <div style="flex:1.5;min-width:240px">
-     <label for="ibanInput" style="display:block;margin-bottom:6px;font-size:.82rem;font-weight:700">شماره شبا (IBAN بانکی)</label>
+     <label for="ibanInput" style="display:block;margin-bottom:6px;font-size:.82rem;font-weight:700">شمارهٔ شبا (IBAN)</label>
      <input type="text" id="ibanInput" value="${esc(onboarding.iban || '')}" placeholder="IR..." maxlength="32" style="width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--r);font-family:monospace;direction:ltr;font-size:.9rem" required>
     </div>
     ${acceptance ? '' : '<label style="flex-basis:100%;display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700"><input type="checkbox" id="acceptTerms" required> شرایط همکاری تجاری (JL-COOP-7.1) را خوانده‌ام و می‌پذیرم</label>'}
     <div style="align-self:flex-end">
-     <button type="submit" class="btn secondary" style="height:44px">بررسی و ذخیره شبا</button>
+     <button type="submit" class="btn secondary" style="height:44px">بررسی و ذخیرهٔ شبا</button>
     </div>
    </form>
   </div>
@@ -1471,7 +1471,7 @@ function renderClubTab(container){
   if(!rawCode) return;
   const token = club.tokens.find(t => t.code === rawCode);
   if(!token){
-   return toast('کد خرید پیدا نشد؛ لطفاً دوباره بررسی‌اش کنید.', 'danger');
+   return toast('کد خرید پیدا نشد؛ لطفاً آن را بررسی کنید و دوباره تلاش کنید.', 'danger');
   }
   if(token.sid !== currentSid && token.sid !== 'global'){
    return toast('این کد برای فروشگاه دیگری است.', 'danger');
@@ -1480,11 +1480,11 @@ function renderClubTab(container){
    return toast('این کد قبلاً تأیید یا لغو شده است.', 'warn');
   }
   if(token.expires <= now()){
-   return toast('مهلت استفاده از این کد منقضی شده است. مشتری باید کد جدید دریافت کند.', 'danger');
+   return toast('مهلت استفاده از این کد به پایان رسیده است؛ لطفاً از مشتری بخواهید کد تازه‌ای دریافت کند.', 'danger');
   }
   const day = new Date().toLocaleDateString('en-CA');
   if(club.tokens.some(t => t.id !== token.id && t.state === 'confirmed' && t.customer === token.customer && (t.day || new Date(t.confirmedAt || 0).toLocaleDateString('en-CA')) === day)){
-   return toast('خرید امروز این مشتری قبلاً تأیید شده است (سقف روزانه: ۱ خرید پاداش‌دار در روز).', 'warn');
+   return toast('خرید پاداش‌دار این مشتری امروز قبلاً تأیید شده است؛ هر مشتری روزی یک‌بار پاداش می‌گیرد.', 'warn');
   }
 
   token.state = 'confirmed';
@@ -1493,7 +1493,7 @@ function renderClubTab(container){
   token.day = day;
   club.visits.push({ key: `${currentSid}:${day}:${token.customer}`, sid: currentSid, at: now(), customer: token.customer, code: token.code });
   saveState();
-  toast(`خرید با کد ${token.code} با موفقیت تأیید شد. پاداش برای مشتری ثبت شد.`);
+  toast(`خرید با کد ${token.code} تأیید شد و پاداش مشتری ثبت شد.`);
   renderClubTab(container);
  });
 
@@ -1509,8 +1509,8 @@ function renderClubTab(container){
   e.preventDefault();
   const legalName = document.getElementById('legalNameInput').value.trim();
   const iban = toLatinDigits(document.getElementById('ibanInput').value).replace(/[\s-]/g, '').toUpperCase();
-  if(legalName.length < 3) return toast('نام صاحب کسب‌وکار را کامل وارد کنید.', 'danger');
-  if(iban && !validIban(iban)) return toast('شماره شبای واردشده معتبر نیست (باید با IR و ۲۴ رقم باشد).', 'danger');
+  if(legalName.length < 3) return toast('لطفاً نام کامل صاحب کسب‌وکار را وارد کنید.', 'danger');
+  if(iban && !validIban(iban)) return toast('شمارهٔ شبا معتبر نیست؛ آن را با IR و ۲۴ رقم وارد کنید.', 'danger');
   onboarding.legalName = legalName;
   onboarding.iban = iban;
   onboarding.mockVerified = true;
@@ -1526,7 +1526,7 @@ function renderClubTab(container){
    });
   }
   saveState();
-  toast('اطلاعات پذیرنده و شبا اعتبارسنجی و ذخیره شد.');
+  toast('اطلاعات پذیرنده و شمارهٔ شبا بررسی و ذخیره شد.');
   renderClubTab(container);
  });
 

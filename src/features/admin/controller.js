@@ -62,7 +62,7 @@ export function openEmbeddedAdminPanel(sid = "cafe1") {
         </div>
       </header>
       <div class="admin-overlay-frame-wrap" id="adminFrameWrap">
-        <div class="admin-frame-loading" id="adminFrameLoading"><span>در حال بارگذاری پنل مدیریت...</span></div>
+        <div class="admin-frame-loading" id="adminFrameLoading"><span>پنل مدیریت در حال بارگذاری است…</span></div>
         <iframe id="adminPanelIframe" name="adminPanelIframe" title="پنل مدیریت منوی دیجیتال"></iframe>
       </div>
     </div>`);
