@@ -30,7 +30,7 @@ export function openEmbeddedAdminPanel(sid = "cafe1") {
   const targetSid = place ? place.id : "cafe1";
   const subState = getMenuSubState(targetSid);
   if (!subState.active) {
-    toast("برای دسترسی به پنل مدیریت، ابتدا یکی از پلن‌های اشتراک را فعال کنید.", "warn");
+    toast("برای ورود به پنل مدیریت، ابتدا یکی از پلن‌های اشتراک را فعال کنید.", "warn");
     if (S) S.currentSubBizSid = targetSid;
     go("partner");
     return;
