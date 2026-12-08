@@ -49,6 +49,33 @@ test("pickUrl and imgAttrs select DPR-matched hashed candidates and never upscal
   assert.match(lazyAttrs, /loading="lazy"/);
   assert.match(lazyAttrs, /decoding="async"/);
   assert.match(lazyAttrs, /fetchpriority="low"/);
+
+  // pickCandidate reuses an already-decoded higher-res variant when preferCached is enabled,
+  // preventing duplicate zoom/list fetches for the same building sprite.
+  const origImage = globalThis.Image;
+  class StubImage {
+    constructor() {
+      this.complete = false;
+      this.naturalWidth = 0;
+    }
+  }
+  globalThis.Image = StubImage;
+  try {
+    const hi = withDpr(2, () => m.pickCandidate("bld:th:1", 160, { avif: true }));
+    assert.equal(hi.width, 384);
+    const pooled = m.acquireImage(hi.url);
+    pooled.complete = true;
+    pooled.naturalWidth = 384;
+    assert.equal(m.isImageReady(hi.url), true);
+    const reused = withDpr(2, () => m.pickCandidate("bld:th:1", 56, { avif: true, preferCached: true }));
+    assert.equal(reused.url, hi.url);
+    assert.equal(reused.width, 384);
+    assert.equal(reused.ready, true);
+    const strict = withDpr(2, () => m.pickCandidate("bld:th:1", 56, { avif: true, preferCached: false }));
+    assert.equal(strict.width, 192);
+  } finally {
+    globalThis.Image = origImage;
+  }
 });
 
 // --- Minimal spec-shaped CacheStorage harness to execute the REAL generated sw.js in Node ---

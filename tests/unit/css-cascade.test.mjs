@@ -6,25 +6,39 @@ import crypto from "node:crypto";
 import * as esbuild from "esbuild";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-// SHA-256 of the esbuild-minified original monolithic stylesheet (excluding moved @font-face URLs).
+// SHA-256 of the esbuild-minified original 00..10 monolithic stylesheet (excluding moved @font-face URLs).
 const ORIGINAL_CASCADE_SHA256 = "57ed01aae82e7a2fdab77a02aa08423174fa86d3ca22d8c3d0fbb8bbdac39827";
 
-function inlineImports(file, stack = new Set()) {
+function inlineImports(file, stack = new Set(), filter = null) {
   if (stack.has(file)) throw new Error(`Circular CSS import: ${file}`);
   stack.add(file);
   const source = fs.readFileSync(file, "utf8");
-  const result = source.replace(/@import\s+["']([^"']+)["'];?/g, (_, rel) =>
-    inlineImports(path.resolve(path.dirname(file), rel), stack),
-  );
+  const result = source.replace(/@import\s+["']([^"']+)["'];?/g, (_, rel) => {
+    if (filter && !filter(rel)) return "";
+    return inlineImports(path.resolve(path.dirname(file), rel), stack, filter);
+  });
   stack.delete(file);
   return result;
 }
 
-test("split CSS preserves the exact original rule order and cascade", async () => {
-  const combined = inlineImports(path.join(ROOT, "src/styles/index.css")).replace(/@font-face\{[^}]+\}\s*/g, "");
-  const { code } = await esbuild.transform(combined, { loader: "css", minify: true });
-  const hash = crypto.createHash("sha256").update(code).digest("hex");
-  assert.equal(hash, ORIGINAL_CASCADE_SHA256, "CSS rules or cascade order drifted from the original build");
+test("split CSS preserves exact 00..10 cascade order and appends 11-base-ux cleanly", async () => {
+  const indexPath = path.join(ROOT, "src/styles/index.css");
+  const indexSource = fs.readFileSync(indexPath, "utf8");
+  const imports = [...indexSource.matchAll(/@import\s+["']\.\/(\d+)-[^"']+\.css["'];?/g)].map((m) => Number(m[1]));
+  assert.deepEqual(imports, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "CSS partials must stay in strict numeric cascade order");
+
+  const baselineCombined = inlineImports(indexPath, new Set(), (rel) => !rel.includes("11-base-ux.css")).replace(
+    /@font-face\{[^}]+\}\s*/g,
+    "",
+  );
+  const { code: baselineCode } = await esbuild.transform(baselineCombined, { loader: "css", minify: true });
+  const hash = crypto.createHash("sha256").update(baselineCode).digest("hex");
+  assert.equal(hash, ORIGINAL_CASCADE_SHA256, "Original 00..10 CSS rules or cascade order drifted");
+
+  const fullCombined = inlineImports(indexPath).replace(/@font-face\{[^}]+\}\s*/g, "");
+  const { code: fullCode, warnings } = await esbuild.transform(fullCombined, { loader: "css", minify: true });
+  assert.equal(warnings.length, 0);
+  assert.ok(fullCode.includes(".bp-peek") && fullCode.includes(".art-loading"), "11-base-ux rules must be bundled after baseline");
 });
 
 test("font partial keeps swap rendering and shared WOFF2 files", () => {

@@ -11,7 +11,7 @@ import { qrSvg, downloadQrPng } from "../shared/qr.js";
 import { initChopController, openChop, isChopOpen } from "../features/chop/controller.js";
 import { initAdminController, openEmbeddedAdminPanel, closeEmbeddedAdminPanel, isAdminPanelOpen } from "../features/admin/controller.js";
 import { initAutoUpdate, registerUpdateGuard } from "../shared/updater.js";
-import { avifReady, imgAttrs, bgUrl, pickUrl, warmImages } from "../shared/image.js";
+import { avifReady, imgAttrs, bgUrl, pickUrl, pickCandidate, isImageReady, loadDecodedImage, warmImages, hydrateStaticImages } from "../shared/image.js";
 
 let activeCombat = null;
 
@@ -98,7 +98,7 @@ function modal({title='',body='',actions=[],cls='',onClose=null,wide=false,img='
  requestAnimationFrame(()=>{el.classList.add('in');const f=$('.sheet-f .btn:not([disabled]), .sheet-b button, .sheet-b input',el)||$('[data-close]',el);f&&f.focus({preventScroll:true})});
  return el}
 function closeModal(silent){const el=$('#layer .overlay');if(!el)return;const cb=el._onClose;el.remove();if(!silent&&lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});if(!silent&&cb)cb()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer .overlay')&&!activeCombat)return closeModal();if($('#digitalMenuOverlay'))return closeDigitalMenu();if($('#adminPanelOverlay')&&!$('#adminPanelOverlay').hidden)return closeEmbeddedAdminPanel();}if(e.key==='Tab'){const ov=$('#layer .overlay')||$('.onboard')||$('#digitalMenuOverlay')||$('#adminPanelOverlay');if(!ov)return;const f=$$('button:not([disabled]),input,select,textarea,[tabindex="0"]',ov).filter(x=>x.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer .overlay')&&!activeCombat)return closeModal();if($('#digitalMenuOverlay'))return closeDigitalMenu();if($('#adminPanelOverlay')&&!$('#adminPanelOverlay').hidden)return closeEmbeddedAdminPanel();if(TAB==='base'&&baseDrawerOpen)return setBaseDrawer(false);if(TAB==='base'&&selectedBase)return clearBaseSelection();}if(e.key==='Tab'){const ov=$('#layer .overlay')||$('.onboard')||$('#digitalMenuOverlay')||$('#adminPanelOverlay');if(!ov)return;const f=$$('button:not([disabled]),input,select,textarea,[tabindex="0"]',ov).filter(x=>x.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 
 
 const CHALS=[
@@ -160,7 +160,7 @@ function seoUpdate(tab){try{const d=SEO_DESC[tab]||SEO_DESC.home;const t=documen
  const h=document.querySelector('.seo-static h1');if(h)h.textContent=(tab==='home'||!TITLES[tab]?'':TITLES[tab]+' — ')+'اصفهان — شهر قابل بازی';
  const p=document.querySelector('.seo-static p');if(p)p.textContent=d}catch(e){}}
 function go(tab,sub){if(activeCombat)return;if(!RENDER[tab]&&!(tab==='community'))tab='home';if(tab==='community')tab='club';if(tab==='club'&&sub==='partner'){tab='partner';sub=null}if(tab==='club'&&sub==='me'){tab='me';sub=null}
- if(sub&&SUB[tab]!==undefined)SUB[tab]=sub;const changed=TAB!==tab;TAB=tab;closeModal(true);
+ if(sub&&SUB[tab]!==undefined)SUB[tab]=sub;const changed=TAB!==tab;if(changed&&tab!=='base')baseDrawerOpen=false;TAB=tab;closeModal(true);
  $$('.tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('#navMe')?.classList.toggle('on',tab==='me');
  $$('.screen').forEach(s=>s.hidden=s.dataset.screen!==tab);document.body.dataset.tab=tab;
@@ -366,7 +366,7 @@ function onboarding(step=0){const pick=new Set(S.interests);
   if(a==='import')return importSave();
   if(step===1){S.name=($('#obName',ov).value||'').trim().slice(0,20);S.interests=[...pick]}
   if(a==='next'){step++;draw();$('button,input',ov)?.focus()}
-  if(a==='done'){S.onboarded=true;S.route=null;save();ov.remove();renderHUD();go('home')}})}
+  if(a==='done'){S.onboarded=true;S.route=null;save();ov.remove();renderHUD();go('home');scheduleIdleBaseWarmup()}})}
 
 /* ---------- quests ---------- */
 const stepDone=s=>s.k==='visit'?(!!S.visits[s.pl]&&(!s.quiz||S.quiz[s.pl]!==undefined)):s.k==='walk'?S.walk>=s.n:s.k==='photo'?S.posts.filter(p=>p.st==='ok'&&p.img).length>=s.n:false;
@@ -477,10 +477,29 @@ function quiz(id){const q=QUIZ[id];if(!q||S.quiz[id]!==undefined)return;
   const f=h(`<footer class="sheet-f"><button class="btn gold" data-close>ادامه</button></footer>`);$('.sheet',ov).appendChild(f);$('button',f).focus();placeCard()})}
 
 /* ---------- base ---------- */
-const TW=64,TH=32,GN=22,EXT=10;
+const TW=64,TH=32,GN=22,EXT=10,BASE_PEEK_H=96;
 const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
 let baseTrees=null;
-let selectedBase=null;const baseFeedback=new Map();
+let selectedBase=null,baseDrawerOpen=false,baseWarmTimer=null,basePeekSuppressClick=0;const baseFeedback=new Map();
+function isMobileBaseDrawer(){return typeof window!=='undefined'&&window.innerWidth<1024&&!(window.innerHeight<=500&&window.innerWidth>window.innerHeight)}
+function estimateBaseDims(v=$('#baseView')){
+ let cw=v?.clientWidth||0,ch=v?.clientHeight||0;
+ if(!cw||!ch){
+  const vw=typeof window!=='undefined'?window.innerWidth||412:412,vh=typeof window!=='undefined'?window.innerHeight||844:844;
+  const wide=vw>=1024,shortLand=vh<=500&&vw>vh;
+  cw=wide?Math.max(320,vw-(vw<1280?540:648)):shortLand?Math.max(240,vw-404):vw;
+  ch=wide?Math.max(320,vh-70):shortLand?Math.max(220,vh-52):Math.max(300,vh-124);
+ }
+ return{cw,ch}}
+function estimateBaseUnit(v=$('#baseView')){if(BV.u>0)return BV.u;const{cw,ch}=estimateBaseDims(v),fit=Math.min(cw/(GN*TW+80),ch/(GN*TH+150)),z=BV.z===null?(cw<700?1.85:1.45):clamp(BV.z,.5,3.6);return fit*z}
+function baseMapSpriteSpecs(){const u0=estimateBaseUnit(),specs=[{ref:A.tree,cssWidth:30}];BASE_LAYOUT.forEach(b=>{const art=baseBuildingVisual(b);specs.push({ref:art.src,cssWidth:art.w*u0})});return specs}
+function warmBuildingModalArt(id){if(!S||!S.onboarded||!id)return;const b=BASE_LAYOUT.find(x=>x.id===id);if(!b||b.t==='hero'||b.t==='chest')return;const l=bLvl(id),specs=[{ref:buildingArt(id,l),cssWidth:128}];if(l<BT[b.t].max)specs.push({ref:buildingArt(id,l+1),cssWidth:128});warmImages(specs,1200)}
+function warmBasePanelThumbs(){if(!S||!S.onboarded)return;const specs=BASE_LAYOUT.filter(b=>b.t!=='hero').map(b=>({ref:buildingArt(b.id),cssWidth:56}));const best=bestUpgrade();if(best){const l=bLvl(best.id);specs.push({ref:buildingArt(best.id,l),cssWidth:128});if(l<BT[best.t].max)specs.push({ref:buildingArt(best.id,l+1),cssWidth:128})}if(S.base?.build?.id){const bid=S.base.build.id,bt=typeOf(bid),bl=bLvl(bid);if(bt&&bl<BT[bt].max)specs.push({ref:buildingArt(bid,bl+1),cssWidth:128})}warmImages(specs,1500)}
+function warmBaseSprites(includeThumbs=false){if(!S||!S.onboarded||activeCombat)return;if(typeof navigator!=='undefined'&&navigator.connection?.saveData&&TAB!=='base')return;warmImages(baseMapSpriteSpecs(),1400).then(()=>{if(includeThumbs&&!activeCombat)warmBasePanelThumbs()})}
+function scheduleIdleBaseWarmup(){if(!S||!S.onboarded||baseWarmTimer)return;baseWarmTimer=setTimeout(()=>{baseWarmTimer=null;const idle=window.requestIdleCallback||(fn=>setTimeout(fn,400));idle(()=>{if(S&&S.onboarded&&!activeCombat&&!isChopOpen()&&TAB!=='base')warmBaseSprites(!isMobileBaseDrawer())})},3600)}
+function setBaseDrawer(open){const next=!!open;baseDrawerOpen=next;const panel=$('#basePanel'),scrim=$('.base-drawer-scrim'),btn=$('.bp-peek'),lay=$('.base-layout');if(next)hydrateStaticImages($('#basePanelBody'));if(panel)panel.classList.toggle('is-open',next);if(lay)lay.classList.toggle('drawer-open',next);if(scrim)scrim.hidden=!next;if(btn)btn.setAttribute('aria-expanded',next?'true':'false')}
+function clearBaseSelection(){selectedBase=null;$$('.bld.selected').forEach(e=>e.classList.remove('selected'));$('.base-pick')?.remove()}
+function syncBaseArtStates(){const svg=$('.base-svg');if(!svg)return;const pending=[];svg.querySelectorAll('.bld.art-loading').forEach(g=>{const im=g.querySelector(':scope>image.building-art'),url=im?.getAttribute('href');if(!url||isImageReady(url)){g.classList.remove('art-loading');g.classList.add('art-ready');return}pending.push(loadDecodedImage(url).then(()=>{if(g.isConnected){g.classList.remove('art-loading');g.classList.add('art-ready')}}))});if(pending.length)Promise.allSettled(pending).then(()=>{if(TAB==='base'&&!activeCombat)warmBasePanelThumbs()});else if(TAB==='base'&&!activeCombat)warmBasePanelThumbs()}
 function seeded(n){let s=n;return()=>{s=(s*9301+49297)%233280;return s/233280}}
 function effectLine(id,l){const t=typeOf(id);
  return t==='th'?`سقف سطح ساختمان‌ها: ${fa(l)}`:t==='vault'?`ظرفیت ${fa(2000*l)} سکه`:t==='camp'?`${fa(240*l)} سکه در ساعت`:t==='mine'?`${fa(3*l)} فیروزه در ساعت`:t==='tower'?`جان برج‌های آوردگاه +${fa(2.5*(l-1))}٪`:t==='bazaar'?`پاداش سکهٔ پیشنهادها +${fa(15*(l-1))}٪`:t==='fountain'?`تجربهٔ همهٔ فعالیت‌ها +${fa(4*(l-1))}٪`:BT[t].eff}
@@ -489,16 +508,16 @@ function canUpgrade(id){const l=bLvl(id),t=typeOf(id);if(t==='chest'||t==='hero'
  if(t==='th'&&S.dp<TH_DP[l+1])return{ok:false,why:`${fa(TH_DP[l+1])} امتیاز کشف لازم است (${fa(S.dp)} داری)`,dp:1};
  if(S.base.build)return{ok:false,why:'سازنده در حال ساخت ساختمان دیگری است'};if(S.coins<upCost(id))return{ok:false,why:`${fa(upCost(id)-S.coins)} سکهٔ دیگر لازم است`,coins:1};return{ok:true}}
 function bestUpgrade(){const c=BASE_LAYOUT.filter(b=>!['hero','chest'].includes(b.t)&&canUpgrade(b.id).ok).sort((a,b)=>(a.t==='th'?-1:0)-(b.t==='th'?-1:0)||upCost(a.id)-upCost(b.id));return c[0]}
-function renderBase(){renderBaseCore();bindBase();renderBaseSelection();renderBaseFeedback();updateBaseBuild();if(!BV.u)requestAnimationFrame(bvApply)}
+function renderBase(){renderBaseCore();bindBase();renderBaseSelection();renderBaseFeedback();updateBaseBuild();syncBaseArtStates();if(!BV.u)requestAnimationFrame(bvApply)}
 
 const BV={z:null,cx:0,cy:0,u:0,drag:false};
 function baseBounds(){return{x0:iso(-EXT,GN+EXT).x,x1:iso(GN+EXT,-EXT).x,y0:iso(-EXT,-EXT).y-130,y1:iso(GN+EXT,GN+EXT).y+60}}
 function bvApply(){const v=$('#baseView'),svg=v&&v.querySelector('.base-svg');if(!svg)return;const cw=v.clientWidth,ch=v.clientHeight;if(!cw||!ch)return;
  const fit=Math.min(cw/(GN*TW+80),ch/(GN*TH+150));
- if(BV.z===null){BV.z=cw<700?1.85:1.45;const c=iso(11,11);BV.cx=c.x;BV.cy=c.y-20}
+ if(BV.z===null){BV.z=cw<700?1.85:1.45;const c=iso(11,11),u0=fit*BV.z;BV.cx=c.x;BV.cy=c.y-20+(isMobileBaseDrawer()?(BASE_PEEK_H*.42)/Math.max(.2,u0):0)}
  BV.z=clamp(BV.z,.5,3.6);const u=fit*BV.z,vw=cw/u,vh=ch/u,b=baseBounds();BV.u=u;
  BV.cx=clamp(BV.cx,b.x0,b.x1);BV.cy=clamp(BV.cy,b.y0,b.y1);
- svg.setAttribute('viewBox',`${BV.cx-vw/2} ${BV.cy-vh/2} ${vw} ${vh}`);fitBaseTargets(svg,u);positionBaseOverlays();const dpr=Math.min(devicePixelRatio||1,3);svg.querySelectorAll('.building-art[data-art]').forEach(im=>{const w=+im.dataset.w||64,res=w*u*dpr>=260?'hi':'lo',next=pickUrl(im.dataset.art,w*u);if(im.getAttribute('href')!==next){im.dataset.res=res;im.setAttribute('href',next)}})}
+ svg.setAttribute('viewBox',`${BV.cx-vw/2} ${BV.cy-vh/2} ${vw} ${vh}`);fitBaseTargets(svg,u);positionBaseOverlays();svg.querySelectorAll('.building-art[data-art]').forEach(im=>{const w=+im.dataset.w||64,curPx=+im.dataset.px||0,cand=pickCandidate(im.dataset.art,w*u,{preferCached:true}),res=cand.width>=300?'hi':'lo';if(curPx>=cand.width&&im.getAttribute('href'))return;if(im.getAttribute('href')===cand.url){im.dataset.px=String(cand.width);im.dataset.res=res;return}const artKey=im.dataset.art;im.dataset.px=String(cand.width);if(cand.ready||isImageReady(cand.url)){im.dataset.res=res;im.setAttribute('href',cand.url)}else loadDecodedImage(cand.url).then(()=>{if(im.isConnected&&im.dataset.art===artKey){im.dataset.res=res;im.setAttribute('href',cand.url)}})})}
 function fitBaseTargets(svg,u){if(!u)return;
  svg.querySelectorAll('.bubble-hit').forEach(r=>{const z=Math.max(48,48/u);r.setAttribute('width',z);r.setAttribute('height',z);r.setAttribute('x',-z/2);r.setAttribute('y',17-z)});
  svg.querySelectorAll('.bub').forEach(b=>b.style.setProperty('--bk',String(Math.min(2.2,Math.max(1,40/(34*u))))));
@@ -521,19 +540,44 @@ function bindBase(){const v=$('#baseView');if(!v)return;bvApply();
  v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
  v.addEventListener('click',e=>{if(BV.drag){BV.drag=false;e.stopPropagation();e.preventDefault()}},true);
  v.addEventListener('wheel',e=>{e.preventDefault();BV.z*=e.deltaY<0?1.12:.89;bvApply()},{passive:false});
- v.querySelectorAll('[data-bz]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.bz;if(k==='in')BV.z*=1.25;else if(k==='out')BV.z/=1.25;else BV.z=null;bvApply()}))}
-window.addEventListener('resize',()=>{if(typeof bvApply==='function')bvApply()});
+ v.querySelectorAll('[data-bz]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.bz;if(k==='in')BV.z*=1.25;else if(k==='out')BV.z/=1.25;else BV.z=null;bvApply()}));
+ const peek=$('.bp-peek');
+ if(peek){
+  let py0=null,pmoved=false;
+  peek.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;py0=e.clientY;pmoved=false;try{peek.setPointerCapture(e.pointerId)}catch(_){}});
+  peek.addEventListener('pointermove',e=>{if(py0===null)return;const dy=e.clientY-py0;if(Math.abs(dy)>8){pmoved=true;if(!baseDrawerOpen&&dy<0)hydrateStaticImages($('#basePanelBody'))}});
+  peek.addEventListener('pointerup',e=>{if(py0===null)return;const dy=e.clientY-py0;py0=null;if(!pmoved)return;basePeekSuppressClick=now();if(dy<-18)setBaseDrawer(true);else if(dy>18)setBaseDrawer(false)});
+  peek.addEventListener('pointercancel',()=>{py0=null;pmoved=false});
+ }
+ const pbody=$('#basePanelBody');
+ if(pbody){
+  let by0=null,bx0=null,atTop=false;
+  pbody.addEventListener('touchstart',e=>{if(!baseDrawerOpen||e.touches.length!==1)return;atTop=pbody.scrollTop<=0;by0=e.touches[0].clientY;bx0=e.touches[0].clientX},{passive:true});
+  pbody.addEventListener('touchmove',e=>{if(!atTop||by0===null||!baseDrawerOpen||e.touches.length!==1)return;const dy=e.touches[0].clientY-by0,dx=e.touches[0].clientX-bx0;if(dy>52&&Math.abs(dy)>Math.abs(dx)*1.5&&pbody.scrollTop<=0){by0=null;setBaseDrawer(false)}},{passive:true});
+  pbody.addEventListener('touchend',()=>{by0=null;bx0=null;atTop=false},{passive:true});
+ }}
+window.addEventListener('resize',()=>{if(!isMobileBaseDrawer())hydrateStaticImages($('#basePanelBody'));if(typeof bvApply==='function')bvApply()});
+function basePanelThumbAttrs(ref){
+ if(isMobileBaseDrawer()&&!baseDrawerOpen)return `data-img="${ref}" data-css-w="56" data-eager width="384" height="384"`;
+ return imgAttrs(ref,{cssWidth:56,eager:true})}
 function renderBaseCore(){const el=$('#scr-base');const bd=S.base.build;
  if(!baseTrees){const r=seeded(7);baseTrees=[];for(let i=0;i<46;i++){const side=i%4,t=r()*GN;const d=r()*1.6;const p=side===0?[t,d]:side===1?[GN-d,t]:side===2?[t,GN-d]:[d,t];baseTrees.push(p)}
   for(let i=0,n=0;n<190&&i<2000;i++){const x=-EXT+.6+r()*(GN+2*EXT-1.2),y=-EXT+.6+r()*(GN+2*EXT-1.2);if(x>-.4&&x<GN+.4&&y>-.4&&y<GN+.4)continue;baseTrees.push([x,y]);n++}}
- const cs=stored('camp'),ms=stored('mine');const best=bestUpgrade();
- el.innerHTML=`<div class="base-layout"><div class="base-view" id="baseView">${baseSVG()}
- <div class="base-top"><span class="chip-stat ${bd?'busy':''}">${icon('hammer')} ${bd?(bd.end<=now()?'ساخت تمام شد':`${bName(bd.id)} — <b data-timer="${bd.end}">${fmtDur((bd.end-now())/1000)}</b>`):'سازنده آزاد است'}</span><span class="chip-stat">${IC.coin} <b>${fa(S.coins)}</b> / ${fa(vaultCap())}</span></div>
+ const cs=stored('camp'),ms=stored('mine'),best=bestUpgrade();
+ const upCount=BASE_LAYOUT.filter(b=>!['hero','chest'].includes(b.t)&&canUpgrade(b.id).ok).length;
+ const chestReady=!dailyChestTaken();
+ const peekBadge=bd?`<span class="bp-badge busy">${icon('hammer')} در حال ساخت</span>`:upCount>0?`<span class="bp-badge up">${icon('up')} ${fa(upCount)} آمادهٔ ارتقا</span>`:chestReady?`<span class="bp-badge ok">${icon('gift')} هدیه آماده</span>`:`<span class="bp-badge">${fa(BASE_LAYOUT.filter(b=>b.t!=='hero').length)} ساختمان</span>`;
+ const peekSub=bd?`در حال ساخت: ${bName(bd.id)}`:best?`پیشنهاد: ${bName(best.id)} ← سطح ${fa(bLvl(best.id)+1)}`:'لمس کن یا به بالا بکش تا فهرست ساختمان‌ها باز شود';
+ el.innerHTML=`<div class="base-layout ${baseDrawerOpen?'drawer-open':''}"><div class="base-view" id="baseView">${baseSVG()}
+ <div class="base-top"><button type="button" class="chip-stat chip-btn ${bd?'busy':upCount?'can-up':''}" data-act="baseBuilderChip">${icon('hammer')} ${bd?(bd.end<=now()?'ساخت تمام شد':`${bName(bd.id)} — <b data-timer="${bd.end}">${fmtDur((bd.end-now())/1000)}</b>`):upCount?`سازنده آزاد · <b>${fa(upCount)} ارتقا</b>`:'سازنده آزاد است'}</button><button type="button" class="chip-stat chip-btn" data-act="building" data-id="vault" aria-label="خزانهٔ طلا: ${fa(S.coins)} از ${fa(vaultCap())} سکه">${IC.coin} <b>${fa(S.coins)}</b> / ${fa(vaultCap())}</button></div>
  <div class="base-zoom"><button data-bz="in" aria-label="بزرگ‌نمایی">${icon('plus')}</button><button data-bz="out" aria-label="کوچک‌نمایی">${icon('minus')}</button><button data-bz="center" aria-label="مرکز پایگاه">${icon('focus')}</button></div>
   <div class="base-actions"><button class="btn teal" data-act="collectAll" ${cs+ms<1?'disabled':''}><span class="ba-t">${icon('download')} جمع‌آوری</span>${cs+ms>=1?` <small>${cs?fa(cs)+' سکه':''}${cs&&ms?' — ':''}${ms?fa(ms)+' فیروزه':''}</small>`:''}</button><button class="btn ghost glass" data-act="daily" ${dailyChestTaken()?'disabled':''}>${icon('gift')} ${dailyChestTaken()?'فردا':'هدیه'}</button><button class="btn gold" data-act="battle" data-mode="siege">${icon('swords')} حمله</button></div></div>
- <aside class="base-panel"><div class="bp-h"><h2>پایگاه سطح ${fa(bLvl('th'))}</h2><p>روی هر ساختمان بزن تا ببینی چه کاری انجام می‌ده و چطور می‌تونی ارتقاش بدی.</p></div>${thHint()}
- ${best&&!bd?`<button class="suggest" data-act="building" data-id="${best.id}"><img ${imgAttrs(buildingArt(best.id),{cssWidth:56,eager:true})} alt=""><span><small>پیشنهاد ارتقا</small><b>${bName(best.id)} → سطح ${fa(bLvl(best.id)+1)}</b><em>${effectLine(best.id,bLvl(best.id)+1)}</em></span><i>${IC.coin}${fa(upCost(best.id))}</i></button>`:''}
- <div class="b-list">${BASE_LAYOUT.filter(b=>!['hero'].includes(b.t)).map(b=>{const c=canUpgrade(b.id),busy=bd&&bd.id===b.id;const st=busy?`<i class="st busy" data-timer="${bd.end}">${fmtDur((bd.end-now())/1000)}</i>`:b.t==='chest'?(dailyChestTaken()?'<i class="st">فردا</i>':'<i class="st ok">آماده</i>'):c.ok?`<i class="st up">${icon('up')} ارتقا</i>`:bLvl(b.id)>=BT[b.t].max?'<i class="st">حداکثر</i>':'';return `<button class="b-item ${busy?'busy':''} ${c.ok?'can':''}" data-act="building" data-id="${b.id}"><img ${imgAttrs(buildingArt(b.id),{cssWidth:56})} alt=""><span><b>${bName(b.id)}</b><small>${b.t==='chest'?'هر روز یک هدیهٔ رایگان':'سطح '+fa(bLvl(b.id))+' — '+effectLine(b.id,bLvl(b.id))}</small></span>${st}</button>`}).join('')}</div></aside></div>`}
+ <div class="base-drawer-scrim" data-act="closeBaseDrawer" ${baseDrawerOpen?'':'hidden'} aria-hidden="true"></div>
+ <aside class="base-panel ${baseDrawerOpen?'is-open':''}" id="basePanel" aria-label="ساختمان‌ها و ارتقای پایگاه">
+  <button type="button" class="bp-peek" data-act="toggleBaseDrawer" aria-expanded="${baseDrawerOpen?'true':'false'}" aria-controls="basePanelBody"><span class="bp-grab" aria-hidden="true"></span><span class="bp-peek-row"><span class="bp-peek-ic" aria-hidden="true">${icon('castle')}</span><span class="bp-peek-txt"><b>پایگاه سطح ${fa(bLvl('th'))} · ساختمان‌ها</b><small>${peekSub}</small></span>${peekBadge}<span class="bp-chev" aria-hidden="true">${icon('chev')}</span></span></button>
+  <div class="bp-body" id="basePanelBody"><div class="bp-h"><div class="bp-h-row"><h2>پایگاه سطح ${fa(bLvl('th'))}</h2>${peekBadge}</div><p>روی هر ساختمان بزن تا ببینی چه کاری انجام می‌ده و چطور می‌تونی ارتقاش بدی.</p></div>${thHint()}
+  ${best&&!bd?`<button class="suggest" data-act="building" data-id="${best.id}"><img ${basePanelThumbAttrs(buildingArt(best.id))} alt=""><span><small>پیشنهاد ارتقا</small><b>${bName(best.id)} → سطح ${fa(bLvl(best.id)+1)}</b><em>${effectLine(best.id,bLvl(best.id)+1)}</em></span><i>${IC.coin}${fa(upCost(best.id))}</i></button>`:''}
+  <div class="b-list">${BASE_LAYOUT.filter(b=>!['hero'].includes(b.t)).map(b=>{const c=canUpgrade(b.id),busy=bd&&bd.id===b.id;const st=busy?`<i class="st busy" data-timer="${bd.end}">${fmtDur((bd.end-now())/1000)}</i>`:b.t==='chest'?(dailyChestTaken()?'<i class="st">فردا</i>':'<i class="st ok">آماده</i>'):c.ok?`<i class="st up">${icon('up')} ارتقا</i>`:bLvl(b.id)>=BT[b.t].max?'<i class="st">حداکثر</i>':'';return `<button class="b-item ${busy?'busy':''} ${c.ok?'can':''}" data-act="building" data-id="${b.id}"><img ${basePanelThumbAttrs(buildingArt(b.id))} alt=""><span><b>${bName(b.id)}</b><small>${b.t==='chest'?'هر روز یک هدیهٔ رایگان':'سطح '+fa(bLvl(b.id))+' — '+effectLine(b.id,bLvl(b.id))}</small></span>${st}</button>`}).join('')}</div></div></aside></div>`}
 function thHint(){const l=bLvl('th');if(l>=BT.th.max)return'';const need=TH_DP[l+1];const ok=S.dp>=need;return `<div class="th-hint ${ok?'ok':''}">${IC.hex}<div><b>${ok?`تالار آمادهٔ ارتقا به سطح کاشف ${fa(l+1)} است`:`برای تالار سطح ${fa(l+1)}: ${fa(S.dp)} از ${fa(need)} امتیاز کشف`}</b>${progress(S.dp,need,'purple')}<small>با ثبت حضور، جواب درست به پرسش فرهنگی و انتشار تجربهٔ تأییدشده امتیاز کشف می‌گیری.</small></div>${ok?'':`<button class="btn blue sm" data-act="go" data-to="city" data-sub="map">${icon('map')} کشف</button>`}</div>`}
 
 function buildingArt(id,level=bLvl(id)){const t=typeOf(id),set=BUILDING_ART[t];if(!set)return 'art:'+BT[t].img;const lv=clamp(Math.floor(Number(level)||1),1,set.max);return 'bld:'+t+':'+lv}
@@ -545,7 +589,7 @@ function baseBuildingVisual(b){const T=BT[b.t],set=BUILDING_ART[b.t],baseW=T.s*T
  const imageH=w*(b.t==='fountain'?.72:1),y=ground-imageH*(376/384),top=y+imageH*set.tops[lv-1];return{w,imageH,y,top,hgt:ground-top,hit:set.hulls[lv-1],work:set.workPoints[lv-1],src:buildingArt(b.id)}}
  const im=IMGSZ[T.img]||[1,1],hgt=baseW*im[1]/im[0];return{w:baseW,imageH:hgt,y:ground-hgt,top:ground-hgt,hgt,src:A[T.img]}}
 
-function baseSVG(){const P=(x,y)=>{const p=iso(x,y);return p.x+','+p.y};let g='';
+function baseSVG(){const P=(x,y)=>{const p=iso(x,y);return p.x+','+p.y};let g='';const u0=estimateBaseUnit();
  const A0=iso(-EXT,-EXT),B0=iso(GN+EXT,-EXT),C0=iso(GN+EXT,GN+EXT),D0=iso(-EXT,GN+EXT);
  g+=`<polygon points="${D0.x},${D0.y} ${C0.x},${C0.y} ${C0.x},${C0.y+34} ${D0.x},${D0.y+34}" fill="#3f6a2a"/><polygon points="${C0.x},${C0.y} ${B0.x},${B0.y} ${B0.x},${B0.y+34} ${C0.x},${C0.y+34}" fill="#2f5420"/>`;
  g+=`<polygon points="${P(-EXT,-EXT)} ${P(GN+EXT,-EXT)} ${P(GN+EXT,GN+EXT)} ${P(-EXT,GN+EXT)}" fill="#5a8a3c"/>`;
@@ -558,19 +602,23 @@ function baseSVG(){const P=(x,y)=>{const p=iso(x,y);return p.x+','+p.y};let g=''
  baseTrees.forEach(([x,y])=>items.push({d:x+y,svg:(()=>{const p=iso(x,y);return `<use href="#base-tree" x="${p.x-13}" y="${p.y-70}"/>`})()}));
  BASE_LAYOUT.forEach(b=>{const T=BT[b.t],s=T.s,c=iso(b.gx+s/2,b.gy+s/2),bot=iso(b.gx+s,b.gy+s);const art=baseBuildingVisual(b),w=art.w,hgt=art.hgt;const bd=S.base.build&&S.base.build.id===b.id;
   const bubble=bubbleFor(b);const hit=art.hit?art.hit.map(([x,y])=>`${c.x-w/2+x*w/384},${art.y+y*art.imageH/384}`).join(' '):null;
-  items.push({d:b.gx+b.gy+s*1.2,svg:`<g class="bld ${bd?'building':''} ${selectedBase===b.id?'selected':''}" data-act="selectBase" data-id="${b.id}" tabindex="0" role="button" aria-label="${T.n}، سطح ${fa(bLvl(b.id))}"><polygon class="foot" points="${P(b.gx,b.gy)} ${P(b.gx+s,b.gy)} ${P(b.gx+s,b.gy+s)} ${P(b.gx,b.gy+s)}"/>${hit?`<polygon class="building-hit" points="${hit}" fill="transparent"/>`:''}<image class="building-art" preserveAspectRatio="none" style="pointer-events:${hit?'none':'auto'}" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-art="${art.src}" data-w="${w}" data-res="" x="${c.x-w/2}" y="${art.y}" width="${w}" height="${art.imageH}"/>${bd?constructionSVG(c,art):''}${b.t!=='hero'&&b.t!=='chest'?`<g class="lv" transform="translate(${c.x+w*.32},${bot.y-s*6})"><circle r="11"/><text y="4">${fa(bLvl(b.id))}</text></g>`:''}${bubble?`<g class="bub ${bubble.k}" data-act="baseBubble" data-id="${b.id}" tabindex="0" role="button" aria-label="${bubble.label}" transform="translate(${c.x+(b.t==='camp'?w*.15:0)},${bot.y-hgt-s*3-12})"><rect class="bubble-hit" x="-24" y="-31" width="48" height="48" rx="16"/><g class="bubble-face"><rect class="bubble-bg" x="-17" y="-24" width="34" height="30" rx="12"/><path class="bubble-tail" d="M-4 5L0 10L4 5"/><g class="bubble-icon">${bubble.svg}</g></g></g>`:''}</g>`})});
+  const cand=pickCandidate(art.src,w*u0,{preferCached:true}),ready=cand.ready||isImageReady(cand.url),res=cand.width>=300?'hi':'lo';
+  items.push({d:b.gx+b.gy+s*1.2,svg:`<g class="bld ${ready?'art-ready':'art-loading'} ${bd?'building':''} ${selectedBase===b.id?'selected':''}" data-act="selectBase" data-id="${b.id}" tabindex="0" role="button" aria-label="${T.n}، سطح ${fa(bLvl(b.id))}"><polygon class="foot" points="${P(b.gx,b.gy)} ${P(b.gx+s,b.gy)} ${P(b.gx+s,b.gy+s)} ${P(b.gx,b.gy+s)}"/>${hit?`<polygon class="building-hit" points="${hit}" fill="transparent"/>`:''}<image class="building-art" preserveAspectRatio="none" style="pointer-events:${hit?'none':'auto'}" href="${cand.url}" data-art="${art.src}" data-w="${w}" data-px="${cand.width}" data-res="${res}" x="${c.x-w/2}" y="${art.y}" width="${w}" height="${art.imageH}"/>${bd?constructionSVG(c,art):''}${b.t!=='hero'&&b.t!=='chest'?`<g class="lv" transform="translate(${c.x+w*.32},${bot.y-s*6})"><circle r="11"/><text y="4">${fa(bLvl(b.id))}</text></g>`:''}${bubble?`<g class="bub ${bubble.k}" data-act="baseBubble" data-id="${b.id}" tabindex="0" role="button" aria-label="${bubble.label}" transform="translate(${c.x+(b.t==='camp'?w*.15:0)},${bot.y-hgt-s*3-12})"><rect class="bubble-hit" x="-24" y="-31" width="48" height="48" rx="16"/><g class="bubble-face"><rect class="bubble-bg" x="-17" y="-24" width="34" height="30" rx="12"/><path class="bubble-tail" d="M-4 5L0 10L4 5"/><g class="bubble-icon">${bubble.svg}</g></g></g>`:''}</g>`})});
  items.sort((a,b)=>a.d-b.d).forEach(i=>g+=i.svg);
  if(S.base.build){const b=BASE_LAYOUT.find(b=>b.id===S.base.build.id);if(b){const T=BT[b.t],pt=iso(b.gx+T.s,b.gy+T.s);g+=`<g class="build-status" transform="translate(${pt.x},${pt.y+18})"><rect x="-77" y="-6" width="154" height="44" rx="12" fill="#203c40" fill-opacity=".94"/><text y="12" data-build-label></text><rect x="-64" y="22" width="128" height="7" rx="3.5" fill="#ffffff40"/><rect data-build-fill x="-64" y="22" width="0" height="7" rx="3.5" fill="#63dcc6"/></g>`}}
  const bvb=baseBounds();return `<svg class="base-svg" viewBox="${bvb.x0} ${bvb.y0} ${bvb.x1-bvb.x0} ${bvb.y1-bvb.y0}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="نمای پایگاه"><defs><image id="base-tree" href="${pickUrl(A.tree,30)}" width="26" height="75"/></defs>${g}</svg>`}
 function upgradePreview(id){const t=typeOf(id),l=bLvl(id);if(!BT[t]||l>=BT[t].max||['hero','chest'].includes(t))return '';
  const metrics={th:['سقف سطح ساختمان‌ها',n=>n,''],vault:['ظرفیت خزانه',n=>2000*n,'سکه'],camp:['تولید سکه',n=>240*n,'در ساعت'],mine:['تولید فیروزه',n=>3*n,'در ساعت'],tower:['جان برج‌ها',n=>2.5*(n-1),'٪ افزایش'],bazaar:['پاداش پیشنهادها',n=>15*(n-1),'٪ افزایش'],fountain:['تجربهٔ فعالیت‌ها',n=>4*(n-1),'٪ افزایش']},m=metrics[t];
  return `<div class="upgrade-preview"><small>${m?m[0]:'اثر ارتقا'}</small>${m?`<bdi dir="ltr"><b>${fa(m[1](l))} → ${fa(m[1](l+1))}</b></bdi> ${m[2]}`:`${effectLine(id,l)} ← ${effectLine(id,l+1)}`}</div>`}
-function selectBase(id){selectedBase=id;$$('.bld').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));renderBaseSelection()}
-function renderBaseSelection(){const v=$('#baseView');if(!v)return;$('.base-pick',v)?.remove();const b=BASE_LAYOUT.find(b=>b.id===selectedBase);if(!b)return;const t=b.t,busy=S.base.build?.id===b.id,ready=['camp','mine'].includes(t)&&stored(t)>0;
- const label=busy?'وضعیت ساخت':ready?'جمع‌آوری':t==='chest'?'دریافت هدیه':t==='hero'?'پروفایل':'بررسی ارتقا';
- v.insertAdjacentHTML('beforeend',`<section class="base-pick" data-anchor="${b.id}" aria-label="ساختمان انتخاب‌شده"><header><b>${bName(b.id)}</b><button data-act="clearBase" aria-label="بستن انتخاب">×</button></header><small>${['hero','chest'].includes(t)?'':`سطح ${fa(bLvl(b.id))}`}</small>${upgradePreview(b.id)}<button class="btn teal" data-act="${ready&&!busy?'baseBubble':'building'}" data-id="${b.id}">${label}</button></section>`);positionBaseOverlays()}
-function baseAnchor(id){const b=BASE_LAYOUT.find(b=>b.id===id),svg=$('.base-svg');if(!b||!svg)return null;const T=BT[b.t],art=baseBuildingVisual(b),c=iso(b.gx+T.s/2,b.gy+T.s/2);const pt=svg.createSVGPoint();pt.x=c.x;pt.y=art.top;const m=svg.getScreenCTM();if(!m)return null;const screen=pt.matrixTransform(m),r=$('#baseView').getBoundingClientRect();return{x:screen.x-r.left,y:screen.y-r.top}}
-function positionBaseOverlays(){const v=$('#baseView');if(!v)return;$$('.base-pick,.base-feedback',v).forEach(el=>{const p=baseAnchor(el.dataset.anchor);if(!p)return;const pick=el.classList.contains('base-pick');el.style.left=pick?Math.max(12,Math.min(v.clientWidth-el.offsetWidth-12,p.x+20))+'px':Math.max(65,Math.min(v.clientWidth-65,p.x))+'px';el.style.top=(pick?Math.max(60,Math.min(v.clientHeight-el.offsetHeight-78,p.y)):Math.max(62,p.y-8))+'px'})}
+function selectBase(id){warmBuildingModalArt(id);if(selectedBase===id)return buildingSheet(id);selectedBase=id;$$('.bld').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));renderBaseSelection()}
+function renderBaseSelection(){const v=$('#baseView');if(!v)return;$('.base-pick',v)?.remove();const b=BASE_LAYOUT.find(b=>b.id===selectedBase);if(!b)return;const t=b.t,l=bLvl(b.id),maxed=l>=BT[t].max,c=canUpgrade(b.id),busy=S.base.build?.id===b.id,ready=['camp','mine'].includes(t)&&stored(t)>0;
+ const special=t==='chest'||t==='hero';
+ const subLine=special?`<div class="base-pick-sub"><small>${BT[t].eff}</small></div>`:`<div class="base-pick-sub"><small>سطح ${fa(l)} از ${fa(BT[t].max)}</small>${busy?'<span class="bp-tag busy">در حال ساخت</span>':c.ok?'<span class="bp-tag up">آمادهٔ ارتقا</span>':maxed?'<span class="bp-tag">حداکثر</span>':''}</div>`;
+ const costRow=!special&&!maxed&&!busy?`<div class="base-pick-cost"><span>${IC.coin}<b class="${S.coins<upCost(b.id)?'bad':''}">${fa(upCost(b.id))}</b></span>${t==='th'?`<span>${IC.hex}<b class="${S.dp<TH_DP[l+1]?'bad':''}">${fa(TH_DP[l+1])}</b></span>`:''}</div>`:'';
+ const acts=ready&&!busy?`<div class="base-pick-acts"><button class="btn teal" data-act="baseBubble" data-id="${b.id}">${icon('download')} جمع‌آوری (${fa(stored(t))})</button><button class="btn ${c.ok?'gold':'ghost'}" data-act="building" data-id="${b.id}">${icon('up')} جزئیات و ارتقا</button></div>`:`<div class="base-pick-acts"><button class="btn ${busy?'teal':t==='chest'?'teal':c.ok?'gold':'teal'}" data-act="building" data-id="${b.id}" ${t==='chest'&&dailyChestTaken()?'disabled':''}>${busy?'وضعیت ساخت':t==='chest'?(dailyChestTaken()?'فردا سر بزن':'دریافت هدیه'):t==='hero'?'مشاهدهٔ پروفایل':maxed?'مشاهدهٔ جزئیات':'جزئیات و ارتقا'}</button></div>`;
+ v.insertAdjacentHTML('beforeend',`<section class="base-pick" data-anchor="${b.id}" aria-label="ساختمان انتخاب‌شده"><header><b>${bName(b.id)}</b><button data-act="clearBase" aria-label="بستن انتخاب">×</button></header>${subLine}${upgradePreview(b.id)}${costRow}${acts}</section>`);positionBaseOverlays()}
+function baseAnchor(id){const b=BASE_LAYOUT.find(b=>b.id===id),svg=$('.base-svg');if(!b||!svg)return null;const T=BT[b.t],art=baseBuildingVisual(b),c=iso(b.gx+T.s/2,b.gy+T.s/2),bot=iso(b.gx+T.s,b.gy+T.s);const m=svg.getScreenCTM();if(!m)return null;const r=$('#baseView').getBoundingClientRect(),proj=(wx,wy)=>{const pt=svg.createSVGPoint();pt.x=wx;pt.y=wy;const s=pt.matrixTransform(m);return{x:s.x-r.left,y:s.y-r.top}};const topPt=proj(c.x,art.top),botPt=proj(bot.x,bot.y);return{x:topPt.x,y:topPt.y,botY:botPt.y,halfW:Math.max(24,art.w*.34*Math.abs(m.a||1))}}
+function positionBaseOverlays(){const v=$('#baseView');if(!v)return;const cw=v.clientWidth,ch=v.clientHeight,bottomPad=(isMobileBaseDrawer()?BASE_PEEK_H:0)+76;$$('.base-pick,.base-feedback',v).forEach(el=>{const p=baseAnchor(el.dataset.anchor);if(!p)return;if(!el.classList.contains('base-pick')){el.style.left=Math.max(65,Math.min(cw-65,p.x))+'px';el.style.top=Math.max(62,p.y-8)+'px';return}const w=el.offsetWidth||248,h=el.offsetHeight||160,minTop=54,maxTop=Math.max(minTop,ch-h-bottomPad),rightX=p.x+p.halfW+12,leftX=p.x-p.halfW-w-12,canRight=rightX+w<=cw-12,canLeft=leftX>=12,aboveY=p.y-h-10,belowY=p.botY+10;let left,top;if(canRight||canLeft){left=canRight&&(!canLeft||cw-rightX>=leftX)?rightX:leftX;top=clamp((p.y+p.botY)/2-h/2,minTop,maxTop)}else if(aboveY>=minTop){left=clamp(p.x-w/2,12,Math.max(12,cw-w-12));top=Math.min(maxTop,aboveY)}else if(belowY<=maxTop){left=clamp(p.x-w/2,12,Math.max(12,cw-w-12));top=Math.max(minTop,belowY)}else{left=p.x>cw/2?12:Math.max(12,cw-w-12);top=minTop}el.style.left=left+'px';el.style.top=top+'px'})}
 function showBaseFeedback(id,text){const stamp=now();baseFeedback.set(id,{text,stamp});renderBaseFeedback();setTimeout(()=>{if(baseFeedback.get(id)?.stamp===stamp){baseFeedback.delete(id);renderBaseFeedback()}},2400)}
 function renderBaseFeedback(){const v=$('#baseView');if(!v)return;$$('.base-feedback',v).forEach(e=>e.remove());baseFeedback.forEach((f,id)=>{if(now()-f.stamp<2400)v.insertAdjacentHTML('beforeend',`<div class="base-feedback" role="status" data-anchor="${id}">${f.text}</div>`)});positionBaseOverlays()}
 function collectAtBase(id){const type=typeOf(id);const amount=collect(type,true);if(amount>0){sfx('coin');rerender();showBaseFeedback(id,`+${fa(amount)} ${type==='camp'?'سکه':'فیروزه'}`)}else showBaseFeedback(id,type==='camp'&&S.coins>=vaultCap()?'خزانه پر است؛ برای نگه‌داشتن سکه‌های بیشتر، ارتقایش بده.':'هنوز چیزی برای جمع‌آوری آماده نشده.')}
@@ -602,6 +650,7 @@ function collectAll(){const c=collect('camp',true),g=collect('mine',true);if(c+g
 function buildingSheet(id){const t=typeOf(id),T=BT[t],l=bLvl(id),bd=S.base.build;
  if(t==='chest')return takeDaily();
  if(t==='hero')return go('club','me');
+ warmBuildingModalArt(id);
  const c=canUpgrade(id),maxed=l>=T.max,busyHere=bd&&bd.id===id;
  const body=`<div class="bs-top"><img ${imgAttrs(buildingArt(id),{cssWidth:96,eager:true})} alt=""><div><span class="pill">سطح ${fa(l)} از ${fa(T.max)}</span><p>${T.eff}</p></div></div>
  ${!maxed?`<div class="bs-art-preview"><div><img ${imgAttrs(buildingArt(id),{cssWidth:128,eager:true})} alt=""><small>اکنون · سطح ${fa(l)}</small></div><span aria-hidden="true">←</span><div><img ${imgAttrs(buildingArt(id,l+1),{cssWidth:128,eager:true})} alt=""><small>پس از ارتقا · سطح ${fa(l+1)}</small></div></div>`:''}${upgradePreview(id)}
@@ -612,7 +661,7 @@ function buildingSheet(id){const t=typeOf(id),T=BT[t],l=bLvl(id),bd=S.base.build
  if(busyHere){const left=(bd.end-now())/1000;actions.push({t:`تمام کن — ${fa(gemsFor(left))} فیروزه`,cls:'gold',close:1,fn:()=>speedUp()})}
  else if(!maxed)actions.push({t:c.dp?'برو کشف کن':'ارتقا',cls:'gold',disabled:!c.ok&&!c.dp,close:1,fn:()=>c.dp?go('city','map'):upgrade(id)});
  modal({title:T.n,body,actions:[...actions,{t:'بستن',cls:'ghost',close:1}]})}
-function upgrade(id){const c=canUpgrade(id);if(!c.ok){sfx('err');return toast(c.why,'warn')}S.coins-=upCost(id);S.base.build={id,start:now(),end:now()+upTime(id)*1000};save();sfx('up');renderHUD();rerender();toast('ساخت شروع شد: '+bName(id))}
+function upgrade(id){const c=canUpgrade(id);if(!c.ok){sfx('err');return toast(c.why,'warn')}S.coins-=upCost(id);S.base.build={id,start:now(),end:now()+upTime(id)*1000};baseDrawerOpen=false;selectedBase=id;save();sfx('up');renderHUD();rerender();toast('ساخت شروع شد: '+bName(id))}
 function speedUp(){const bd=S.base.build;if(!bd)return;const g=gemsFor((bd.end-now())/1000);if(S.gems<g){sfx('err');return toast('فیروزه‌ات برای تموم‌کردن ساخت کافی نیست.','warn')}S.gems-=g;bd.end=now();tick()}
 function finishBuild(){const bd=S.base.build;if(!bd||bd.end>now())return;const t=typeOf(bd.id);if(t==='camp'||t==='mine')collect(t,true);S.base.lv[bd.id]=bLvl(bd.id)+1;S.base.build=null;grant({xp:20+10*bLvl(bd.id)},true);save();sfx('win');toast(`${bName(bd.id)} به سطح کاشف ${fa(bLvl(bd.id))} رسید!`,'ok');checkBadges();rerender();renderHUD()}
 
@@ -1520,11 +1569,24 @@ initAdminController({
 });
 // Minimal public bridge for print/opener windows (replaces accidental classic-script globals).
 window.IsfahanApp = Object.freeze({ go, toast });
-document.addEventListener('pointerover', e => { if (e.target.closest?.('[data-tab="battle"]')) warmCombatEngine(); }, { passive: true });
+document.addEventListener('pointerover', e => {
+  if (e.target.closest?.('[data-tab="battle"]')) warmCombatEngine();
+  else if (e.target.closest?.('[data-tab="base"],[data-to="base"]')) warmBaseSprites(true);
+  else {
+    const bld = e.target.closest?.('#scr-base [data-id]');
+    if (bld?.dataset?.id) warmBuildingModalArt(bld.dataset.id);
+  }
+}, { passive: true });
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest?.('[data-tab="base"],[data-to="base"]')) warmBaseSprites(true);
+}, { passive: true });
+document.addEventListener('focusin', e => {
+  if (e.target.closest?.('[data-tab="base"],[data-to="base"]')) warmBaseSprites(true);
+});
 document.addEventListener('submit', e => { if (e.target.matches?.('[data-prevent-submit]')) e.preventDefault(); });
 
 /* ---------- actions ---------- */
-const ACT={selectBase:t=>selectBase(t.dataset.id),clearBase:()=>{selectedBase=null;$$('.bld.selected').forEach(e=>e.classList.remove('selected'));$('.base-pick')?.remove()},baseBubble:t=>baseBubble(t),go:t=>go(t.dataset.to,t.dataset.sub),sub:t=>{const n=t.dataset.tabname;if(n==='theme'){S.theme=t.dataset.sub;save();applyPrefs();return rerender()}SUB[n]=t.dataset.sub;rerender();if(n==='city'&&t.dataset.sub==='map')fitMapSoon()},
+const ACT={selectBase:t=>selectBase(t.dataset.id),clearBase:()=>clearBaseSelection(),toggleBaseDrawer:()=>{if(now()-basePeekSuppressClick<260)return;setBaseDrawer(!baseDrawerOpen)},closeBaseDrawer:()=>setBaseDrawer(false),baseBuilderChip:()=>{if(S.base.build)return buildingSheet(S.base.build.id);if(isMobileBaseDrawer())return setBaseDrawer(!baseDrawerOpen);const best=bestUpgrade();if(best)return buildingSheet(best.id);$('#basePanel')?.scrollIntoView?.({behavior:'smooth'})},baseBubble:t=>baseBubble(t),go:t=>go(t.dataset.to,t.dataset.sub),sub:t=>{const n=t.dataset.tabname;if(n==='theme'){S.theme=t.dataset.sub;save();applyPrefs();return rerender()}SUB[n]=t.dataset.sub;rerender();if(n==='city'&&t.dataset.sub==='map')fitMapSoon()},
  nextRec:()=>{S.recSkip=(S.recSkip||0)+1;save();rerender()},newRoute:()=>{buildRoute(((S.route&&S.route.seed)||0)+1);rerender()},showRoute:()=>{showRoute=true;const st=todayRoute();const nx=st.find(id=>!visitedToday(id));SUB.city='map';go('city');if(nx)selectPlace(nx)},toggleRoute:()=>{showRoute=!showRoute;drawPins();if(showRoute){const nx=todayRoute().find(id=>!visitedToday(id));if(nx)selectPlace(nx)}},
  howPlay:()=>howPlay(),replayIntro:()=>onboarding(0),
  openPlace:t=>selectPlace(t.dataset.id),pin:t=>{if(now()-mapDragged<180)return;selectPlace(t.dataset.id,false)},closePlace:()=>{selPlace=null;drawPins();placeCard()},
@@ -1591,7 +1653,7 @@ registerUpdateGuard('onboarding',()=>!S||!S.onboarded||!!document.querySelector(
 registerUpdateGuard('walking',()=>!!walking);
 registerUpdateGuard('dialog-fields',()=>!!document.querySelector('#layer .overlay input:not([type="checkbox"]):not([type="radio"]), #layer .overlay textarea'));
 window.addEventListener('isfahan:before-silent-reload',()=>{if(!S||!S.onboarded||activeCombat)return;try{save();sessionStorage.setItem('isfahan.update.resume',JSON.stringify({tab:TAB,sub:SUB[TAB],selPlace,scroll:$('#scr-'+TAB)?.scrollTop||0,at:Date.now()}))}catch(e){}});
-async function boot(){await avifReady;const _t=document.getElementById('toasts');if(_t)_t.addEventListener('click',()=>[..._t.children].forEach(c=>c._kill&&c._kill()));load();applyPrefs();shell();updateBell();if(S.onboarded){renderHUD();go('home');try{const r=JSON.parse(sessionStorage.getItem('isfahan.update.resume')||'null');sessionStorage.removeItem('isfahan.update.resume');if(r&&Date.now()-r.at<30000&&RENDER[r.tab]){if(r.sub&&SUB[r.tab]!==undefined)SUB[r.tab]=r.sub;if(r.selPlace&&PL[r.selPlace])selPlace=r.selPlace;go(r.tab,r.sub);const scr=$('#scr-'+r.tab);if(scr&&r.scroll){const restore=()=>{scr.scrollTop=r.scroll};restore();requestAnimationFrame(()=>requestAnimationFrame(restore));setTimeout(restore,350)}}}catch(e){}}else{TAB='home';seoUpdate('home')}initAutoUpdate({page:'app'});setInterval(tick,1000);
+async function boot(){await avifReady;const _t=document.getElementById('toasts');if(_t)_t.addEventListener('click',()=>[..._t.children].forEach(c=>c._kill&&c._kill()));load();applyPrefs();shell();updateBell();if(S.onboarded){renderHUD();go('home');try{const r=JSON.parse(sessionStorage.getItem('isfahan.update.resume')||'null');sessionStorage.removeItem('isfahan.update.resume');if(r&&Date.now()-r.at<30000&&RENDER[r.tab]){if(r.sub&&SUB[r.tab]!==undefined)SUB[r.tab]=r.sub;if(r.selPlace&&PL[r.selPlace])selPlace=r.selPlace;go(r.tab,r.sub);const scr=$('#scr-'+r.tab);if(scr&&r.scroll){const restore=()=>{scr.scrollTop=r.scroll};restore();requestAnimationFrame(()=>requestAnimationFrame(restore));setTimeout(restore,350)}}}catch(e){}scheduleIdleBaseWarmup()}else{TAB='home';seoUpdate('home')}initAutoUpdate({page:'app'});setInterval(tick,1000);
  if(!S.onboarded)onboarding();else if(S.migrated){delete S.migrated;save();toast('پیشرفت نسخهٔ قبلی منتقل شد.','ok')}
  if(!S.onboarded&&S.migrated)delete S.migrated;
  setInterval(()=>{if(TAB==='base'&&!activeCombat&&!BV.drag)refreshBaseDynamic()},5000);

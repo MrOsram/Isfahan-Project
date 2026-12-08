@@ -221,6 +221,30 @@ async function run() {
       assert.equal(await page.locator('.base-svg use[href="#base-tree"]').count(), 236);
       // 10 building sprites + 1 shared <defs> tree (instead of 246 duplicate <image> nodes).
       assert.equal(await page.locator(".base-svg image").count(), 11);
+      // Every building sprite immediately gets a real optimized asset URL (no 1x1 blank GIF placeholder).
+      const hrefs = await page.locator(".base-svg image.building-art").evaluateAll((els) =>
+        els.map((el) => el.getAttribute("href") || ""),
+      );
+      assert.equal(hrefs.length, 10);
+      assert.ok(hrefs.every((h) => h.startsWith("assets/") && !h.startsWith("data:image/gif")));
+      // Mobile peek bottom-sheet header is visible above the fold without scrolling, opens & closes cleanly.
+      const peek = page.locator("#scr-base .bp-peek");
+      await peek.waitFor({ state: "visible" });
+      assert.equal(await peek.getAttribute("aria-expanded"), "false");
+      const peekBox = await peek.boundingBox();
+      assert.ok(peekBox && peekBox.y + peekBox.height <= 915, "Base peek drawer must be visible without scrolling");
+      await peek.click();
+      assert.equal(await peek.getAttribute("aria-expanded"), "true");
+      assert.ok((await page.locator("#basePanelBody .b-list .b-item").count()) >= 8);
+      await page.keyboard.press("Escape");
+      assert.equal(await peek.getAttribute("aria-expanded"), "false");
+      // First tap on a building shows floating preview card; second tap opens full details sheet.
+      await page.locator('.base-svg .bld[data-id="th"]').click();
+      await page.locator("#baseView .base-pick").waitFor({ state: "visible" });
+      await page.locator('.base-svg .bld[data-id="th"]').click();
+      await page.locator('#layer .sheet[aria-label="تالار فرمانروا"]').waitFor({ state: "visible" });
+      await page.click("#layer [data-close]");
+      await page.locator("#layer .overlay").waitFor({ state: "detached" });
     });
 
     await step("battle lobby renders deck and modes (hover-intent warms combat chunk)", async () => {
