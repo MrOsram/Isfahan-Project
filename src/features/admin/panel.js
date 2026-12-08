@@ -233,7 +233,7 @@ function renderPlanTab(container){
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
    <div>
     <strong>دسترسی به پنل مدیریت محدود است:</strong>
-    این کسب‌وکار در حال حاضر اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به بخش‌های مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، لطفاً یکی از پلن‌های ۳۰ روزهٔ زیر را انتخاب و فعال کنید.
+    این کسب‌وکار در حال حاضر اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به بخش‌های مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، لطفا یکی از پلن‌های ۳۰ روزه زیر را انتخاب و فعال کنید.
    </div>
   </div>` : '';
 
@@ -250,7 +250,7 @@ function renderPlanTab(container){
     <p>
      ${active
        ? `اعتبار اشتراک فعلی شما تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b> است (بدون تمدید اجباری).`
-       : 'با فعال‌سازی یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فوراً در دسترس مشتریان قرار می‌گیرد.'}
+       : 'با فعال‌سازی یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فورا در دسترس مشتریان قرار می‌گیرد.'}
     </p>
     ${upcoming.length ? `<div style="margin-top:10px;font-size:.84rem;color:var(--teal-ink);font-weight:800">
       دورهٔ بعدی رزرو شده در صف: پلن ${PLANS.find(p=>p.id===upcoming[0].plan)?.name||upcoming[0].plan} از ${new Date(upcoming[0].start).toLocaleDateString('fa-IR')} تا ${new Date(upcoming[0].end).toLocaleDateString('fa-IR')}
@@ -264,8 +264,8 @@ function renderPlanTab(container){
   <div class="card">
    <div class="card-header">
     <div>
-     <h2 class="card-title">پلن‌های اشتراک ۳۰ روزهٔ منوی دیجیتال</h2>
-     <p class="card-subtitle">دورهٔ ۳۰ روزهٔ مستقل، بدون تمدید اجباری، همراه با صف‌بندی خودکار دوره‌ها</p>
+     <h2 class="card-title">پلن‌های اشتراک ۳۰ روزه منوی دیجیتال</h2>
+     <p class="card-subtitle">دوره ۳۰ روزه مستقل، بدون تمدید اجباری، همراه با صف‌بندی خودکار دوره‌ها</p>
     </div>
    </div>
    <div class="plans-grid">
@@ -299,7 +299,7 @@ function renderPlanTab(container){
   <div class="card">
    <div class="card-header">
     <div>
-     <h2 class="card-title">صورتحساب‌ها و تاریخچهٔ پرداخت</h2>
+     <h2 class="card-title">صورتحساب‌ها و تاریخچه پرداخت</h2>
      <p class="card-subtitle">صورتحساب‌های صادرشده برای ${esc(store.name)} · امکان تست پرداخت و فعال‌سازی فوری</p>
     </div>
    </div>
@@ -326,9 +326,9 @@ function renderPlanTab(container){
          <td data-th="تاریخ صدور">${new Date(inv.created || now()).toLocaleDateString('fa-IR')}</td>
          <td data-th="وضعیت">
           ${inv.paid
-            ? `<span class="pill active">✓ پرداخت آزمایشی شد</span>`
+            ? `<span class="pill active">✓ پرداخت آزمایشی انجام شد</span>`
             : inv.canceled
-            ? `<span class="pill danger">لغوشده</span>`
+            ? `<span class="pill danger">لغو شده</span>`
             : `<span class="pill gold">در انتظار پرداخت</span>`}
          </td>
          <td data-th="عملیات">
@@ -369,14 +369,14 @@ function choosePlan(planId){
     <div style="font-size:1.8rem">📋</div>
     <div>
      <div style="font-size:1.05rem;font-weight:900">پلن ${esc(plan.name)} · ۳۰ روزه</div>
-     <div style="color:var(--teal-ink);font-weight:800">${fa(plan.price)} تومان / دورهٔ ۳۰ روزه</div>
+     <div style="color:var(--teal-ink);font-weight:800">${fa(plan.price)} تومان / دوره ۳۰ روزه</div>
     </div>
    </div>
    <p style="margin:0 0 10px;color:var(--text);font-size:.9rem;line-height:1.6">
-    این اشتراک برای منوی دیجیتال و کد QR فروشگاه <b>${esc(store.name)}</b> صادر می‌شود. تمدید خودکار اجباری ندارد و در صورت داشتن دورهٔ فعال، دورهٔ جدید به صف اضافه می‌شود.
+    این اشتراک برای منوی دیجیتال و کد QR فروشگاه <b>${esc(store.name)}</b> صادر می‌شود. تمدید خودکار اجباری ندارد و در صورت داشتن دوره فعال، دوره جدید به صف اضافه می‌شود.
    </p>
    <div style="background:var(--surface2);padding:10px 14px;border-radius:12px;border:1px solid var(--line);font-size:.82rem;color:var(--muted)">
-    ℹ️ این یک نسخهٔ شبیه‌سازی محلی است؛ پس از صدور صورتحساب می‌توانید پرداخت آزمایشی را انجام دهید تا منو بلافاصله فعال شود.
+    ℹ️ این یک نسخه شبیه‌سازی محلی است؛ پس از صدور صورتحساب می‌توانید پرداخت آزمایشی را انجام دهید تا منو بلافاصله فعال شود.
    </div>
   `,
   actions: [
@@ -401,7 +401,7 @@ function choosePlan(planId){
      };
      M.invoices.push(inv);
      saveState();
-     toast(`صورتحساب برای پلن ${plan.name} صادر شد؛ آمادهٔ پرداخت آزمایشی.`);
+     toast(`صورتحساب برای پلن ${plan.name} صادر شد؛ آماده پرداخت آزمایشی.`);
      renderTab('plan');
     }
    }
@@ -446,7 +446,7 @@ function payInvoiceSim(invId){
     </div>
    </div>
    <p style="margin:0;font-size:.82rem;color:var(--muted);line-height:1.5">
-    💡 این پرداخت به‌صورت شبیه‌سازی است و تراکنش بانکی واقعی انجام نمی‌شود. پس از تأیید، دورهٔ منو ثبت خواهد شد.
+    💡 این پرداخت به‌صورت شبیه‌سازی است و تراکنش بانکی واقعی انجام نمی‌شود. بعد از تایید، دوره منو ثبت می‌شود.
    </p>
   `,
   actions: [
@@ -614,7 +614,7 @@ function openCategoryModal(){
    b.onclick = () => {
     const cat = b.dataset.catDel;
     const count = prods.filter(p => (p.sec || 'عمومی') === cat).length;
-    if(confirm(`آیا از حذف دسته‌بندی «${cat}» اطمینان دارید؟ ${count > 0 ? `(${count} محصول به دستهٔ عمومی منتقل می‌شوند)` : ''}`)){
+    if(confirm(`از حذف دسته «${cat}» مطمئن هستید؟ ${count > 0 ? `(${count} محصول به دسته عمومی منتقل می‌شود)` : ''}`)){
      prods.forEach(p => {
       if((p.sec || 'عمومی') === cat) p.sec = 'عمومی';
      });
@@ -727,7 +727,7 @@ function renderProductsTab(container){
     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px" id="prodCatChips">
      ${sections.map(s => `
       <button class="btn sm ${productCategoryFilter === s ? 'teal' : 'ghost'}" data-cat="${esc(s)}">
-       ${s === 'all' ? 'همهٔ دسته‌ها' : esc(s)}
+       ${s === 'all' ? 'همه دسته‌ها' : esc(s)}
       </button>
      `).join('')}
     </div>
@@ -739,7 +739,7 @@ function renderProductsTab(container){
       <tr>
        <th>تصویر</th>
        <th>نام و مشخصات</th>
-       <th>دستهٔ منو</th>
+       <th>دسته منو</th>
        <th>قیمت (تومان)</th>
        <th>موجود</th>
        <th>ترتیب</th>
@@ -763,7 +763,7 @@ function renderProductsTab(container){
           </div>
           <small class="muted" style="display:block;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.desc || '')}</small>
          </td>
-         <td data-th="دستهٔ منو"><span class="pill">${esc(item.sec || 'عمومی')}</span></td>
+         <td data-th="دسته منو"><span class="pill">${esc(item.sec || 'عمومی')}</span></td>
          <td data-th="قیمت (تومان)">
           <input class="price-input" type="text" inputmode="numeric" aria-label="قیمت ${esc(item.title)}" value="${fa(item.price)}" data-pid="${item.id}" title="قیمت را تغییر داده و کلیک بیرون بزنید">
          </td>
@@ -883,8 +883,8 @@ function openProductModal(pid = null){
     </div>
 
     <div class="form-group">
-     <label for="pSec">دستهٔ منو</label>
-     <input type="text" class="form-control" id="pSec" list="secDatalist" value="${esc(p?.sec || (sections[0] || 'اصلی'))}" placeholder="انتخاب یا تایپ دستهٔ جدید">
+     <label for="pSec">دسته منو</label>
+     <input type="text" class="form-control" id="pSec" list="secDatalist" value="${esc(p?.sec || (sections[0] || 'اصلی'))}" placeholder="انتخاب یا تایپ دسته جدید">
      <datalist id="secDatalist">
       ${sections.map(s => `<option value="${esc(s)}">`).join('')}
      </datalist>
@@ -1184,7 +1184,7 @@ function renderQrTab(container){
     <div>
      <h3 style="margin:0 0 8px;font-size:1.3rem">${esc(store.name)}</h3>
      <p style="margin:0 0 16px;color:var(--muted);font-size:.9rem;line-height:1.6">
-      مشتری با دوربین موبایل کد را اسکن می‌کند و مستقیم وارد منوی تمام‌صفحهٔ شما می‌شود؛ بدون نیاز به نصب اپلیکیشن.
+      مشتری با دوربین موبایل کد را اسکن می‌کند و مستقیم وارد منوی تمام‌صفحه شما می‌شود؛ بدون نیاز به نصب اپلیکیشن.
      </p>
 
      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;margin-bottom:16px;direction:ltr">
@@ -1226,7 +1226,7 @@ function renderQrTab(container){
 
  document.getElementById('printStandBtn')?.addEventListener('click', () => {
   const printWin = window.open('', '_blank');
-  if(!printWin) return toast('لطفاً اجازهٔ باز شدن پنجرهٔ جدید را در مرورگر بدهید.', 'warn');
+  if(!printWin) return toast('لطفا اجازه باز شدن پنجره جدید را در مرورگر بدهید.', 'warn');
   let fontCss = '';
   try { for(const sh of document.styleSheets) for(const r of sh.cssRules) if(r instanceof CSSFontFaceRule) fontCss += r.cssText + '\n'; } catch(_){}
   printWin.document.write(`
@@ -1262,7 +1262,7 @@ function renderQrTab(container){
     </div>
     <div class="stand-card">
      <h1>${esc(store.name)}</h1>
-     <p>برای مشاهدهٔ منوی دیجیتال و قیمت‌های لحظه‌ای، کد زیر را با دوربین گوشی اسکن کنید</p>
+     <p>برای مشاهده منوی دیجیتال و قیمت‌های لحظه‌ای، کد زیر را با دوربین گوشی اسکن کنید</p>
      ${svgCode}
      <b>منوی دیجیتال شهر اصفهان</b>
      <small>${esc(menuUrl)}</small>
@@ -1351,8 +1351,8 @@ function renderClubTab(container){
   <div class="card" style="margin-bottom:24px">
    <div class="card-header">
     <div>
-     <h2 class="card-title">کد QR ثابت کنار صندوق (ویژهٔ مشتریان)</h2>
-     <p class="card-subtitle">این کد QR را چاپ کرده یا روی پیشخوان صندوق قرار دهید تا مشتریان با اسکن آن وارد صفحهٔ باشگاه کافه شوند و کد خرید بگیرند.</p>
+     <h2 class="card-title">کد QR ثابت کنار صندوق (ویژه مشتریان)</h2>
+     <p class="card-subtitle">این کد QR را چاپ کرده یا روی پیشخوان صندوق قرار دهید تا مشتریان با اسکن آن وارد صفحه باشگاه کافه شوند و کد خرید بگیرند.</p>
     </div>
    </div>
    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--surface2);padding:18px;border-radius:var(--r);border:1px dashed var(--line)">
@@ -1471,7 +1471,7 @@ function renderClubTab(container){
   if(!rawCode) return;
   const token = club.tokens.find(t => t.code === rawCode);
   if(!token){
-   return toast('کد خرید پیدا نشد؛ لطفاً کد را دوباره بررسی کنید.', 'danger');
+   return toast('کد خرید پیدا نشد؛ لطفا کد را دوباره بررسی کنید.', 'danger');
   }
   if(token.sid !== currentSid && token.sid !== 'global'){
    return toast('این کد برای فروشگاه دیگری است.', 'danger');
@@ -1545,7 +1545,7 @@ function renderClubTab(container){
         t.revokedAt = now();
         club.visits = club.visits.filter(v => !(v.code === t.code && v.sid === currentSid));
         saveState();
-        toast('تأیید خرید لغو شد.');
+        toast('تایید خرید لغو شد.');
         renderClubTab(container);
       } }
      ]
