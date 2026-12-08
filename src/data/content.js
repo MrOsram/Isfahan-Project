@@ -34,7 +34,7 @@ const QUESTS=[
   steps:[{k:'visit',pl:'food1',t:'در بریانی‌سرا ثبت حضور کن'},{k:'visit',pl:'shop1',t:'گزپزی محلی را کشف کن'},{k:'visit',pl:'cafe2',t:'در چایخانه سرو ثبت حضور کن'}]},
  {id:'q5',t:'جلفای نو',img:'p_vank',xp:130,gems:22,dp:18,story:'از رودخانه بگذر و در کوچه‌های سنگ‌فرش جلفای نو، کلیساهای آجری و حال‌وهوای متفاوت محله را کشف کن.',
   steps:[{k:'visit',pl:'vank',t:'کلیسای وانک را ببین'},{k:'photo',n:1,t:'یک تجربهٔ عکس‌دار بفرست تا تأیید شود'}]},
- {id:'q6',t:'اصفهانِ مخفی',img:'p_khaju',xp:240,gems:50,dp:34,lock:3,story:'جایی که در هیچ بروشوری نیست. سه گنج پنهان شهر را پیدا کن.',
+ {id:'q6',t:'اصفهانِ مخفی',img:'p_khaju',xp:240,gems:50,dp:34,lock:3,story:'سه گنج پنهان شهر را پیدا کن؛ جاهایی که ردشان را در هیچ بروشوری نمی‌بینی.',
   steps:[{k:'visit',pl:'gem1',t:'حیاط پنهان بازار را پیدا کن'},{k:'visit',pl:'gem2',t:'قهوه‌خانه زیر پل را پیدا کن'},{k:'visit',pl:'gem3',t:'کوچه‌باغ‌های جلفا را پیدا کن'}]},
 ];
 /* Isfahan City Play v9 — content and game rules. One source of truth for every number shown in the UI. */
