@@ -59,7 +59,7 @@ class CombatSession {
   <button class="b-icon" data-combat-action="pause" aria-label="توقف">${icon("pause")}</button>
 </header>
 <div class="b-score"><span class="b-team foe"><i></i><b id="enemyCombatScore"></b></span><span class="b-phase" id="combatPhase"></span><span class="b-team me"><b id="allyCombatScore"></b><i></i></span></div>
-<div class="b-field" id="combatField"><canvas id="combatCanvas" tabindex="0" role="img" aria-label="میدان نبرد؛ کارت را انتخاب کن و محل استقرار را لمس کن"></canvas><div class="b-toast hide" id="fieldToast" role="status"></div>${arena ? "" : `<div class="b-zoom"><button data-combat-action="zoomin" aria-label="بزرگ‌نمایی">${icon("plus")}</button><button data-combat-action="zoomout" aria-label="کوچک‌نمایی">${icon("minus")}</button><button data-combat-action="center" aria-label="مرکز میدان">${icon("focus")}</button></div>`}</div>
+<div class="b-field" id="combatField"><canvas id="combatCanvas" tabindex="0" role="img" aria-label="میدان نبرد؛ کارتت رو انتخاب کن و محل استقرار رو لمس کن"></canvas><div class="b-toast hide" id="fieldToast" role="status"></div>${arena ? "" : `<div class="b-zoom"><button data-combat-action="zoomin" aria-label="بزرگ‌نمایی">${icon("plus")}</button><button data-combat-action="zoomout" aria-label="کوچک‌نمایی">${icon("minus")}</button><button data-combat-action="center" aria-label="مرکز میدان">${icon("focus")}</button></div>`}</div>
 <footer class="b-tray"><div class="b-hint" id="combatInstruction"></div><div class="b-hand" id="combatHand"></div><div class="b-meter" id="combatMeterRow"></div><div class="sr-only" id="combatLive" aria-live="polite"></div></footer>
 <div class="b-modal hide" id="combatModal"></div>
 </section>`);
@@ -119,7 +119,7 @@ class CombatSession {
     if (this.mode === "arena") {
       $("#allyCombatScore", this.root).innerHTML = crownRow(this.crowns(0));
       $("#enemyCombatScore", this.root).innerHTML = crownRow(this.crowns(1));
-      $("#combatPhase", this.root).textContent = this.overtime ? "اضافه‌وقت" : this.time >= 90 ? "اکسیر ×۲" : "";
+      $("#combatPhase", this.root).textContent = this.overtime ? "مرگ ناگهانی" : this.time >= 90 ? "اکسیر ×۲" : "";
       const m = this.mana[0];
       $("#combatMeterRow", this.root).innerHTML = `<span class="b-next" title="کارت بعدی"><small>بعدی</small><img ${imgAttrs(cardArt(this.queue[0]),{cssWidth:28,eager:true})} alt="${CARDS[this.queue[0]].n}"></span><div class="elixir"><i style="width:${m * 10}%"></i>${Array.from({ length: 9 }, (_, i) => `<s style="right:${(i + 1) * 10}%"></s>`).join("")}<b>${fa(Math.floor(m))}</b></div>`;
       $$("[data-hand]", this.root).forEach((el, i) => el.classList.toggle("poor", m < CARDS[this.hand[i]].cost));
@@ -144,7 +144,7 @@ class CombatSession {
     this.modal = $("#combatModal", this.root);
     this.modal.classList.remove("hide");
     const arena = this.mode === "arena";
-    this.modal.innerHTML = `<div class="b-dialog" role="dialog" aria-modal="true" aria-label="توقف"><h2>${help ? "راهنما" : "نبرد متوقف شد"}</h2><ul class="b-rules">${arena ? "<li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه دارد.</li><li>نیرو فقط در نیمهٔ خودت؛ طلسم همه‌جا.</li><li>برج‌های کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li><li>در ۹۰ ثانیهٔ آخر، اکسیر دوبرابر می‌شود.</li>" : "<li>نیروها را بیرون دیوار مستقر کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li><li>غول جلو، کمانداران و جادوگر پشت سرش.</li><li>با کشیدن جابه‌جا کن؛ با دو انگشت زوم کن.</li>"}</ul><button class="btn gold wide" data-combat-action="resume">ادامهٔ نبرد</button><div class="b-dialog-row"><button class="btn ghost" data-combat-action="sound">صدا: ${S.sound ? "روشن" : "خاموش"}</button><button class="btn ghost danger" data-combat-action="end">تسلیم و پایان</button></div></div>`;
+    this.modal.innerHTML = `<div class="b-dialog" role="dialog" aria-modal="true" aria-label="توقف"><h2>${help ? "راهنما" : "نبرد متوقف شد"}</h2><ul class="b-rules">${arena ? "<li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه دارد.</li><li>نیرو فقط در نیمه خودت؛ طلسم همه‌جا.</li><li>برج‌های کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li><li>در ۹۰ ثانیه آخر، اکسیر دو برابر می‌شه.</li>" : "<li>نیروها را بیرون دیوار مستقر کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li><li>غول جلو، کمانداران و جادوگر پشت سرش.</li><li>با کشیدن جابه‌جا کن؛ با دو انگشت زوم کن.</li>"}</ul><button class="btn gold wide" data-combat-action="resume">ادامه نبرد</button><div class="b-dialog-row"><button class="btn ghost" data-combat-action="sound">صدا: ${S.sound ? "روشن" : "خاموش"}</button><button class="btn ghost danger" data-combat-action="end">تسلیم و پایان</button></div></div>`;
     setTimeout(() => $('[data-combat-action="resume"]', this.modal)?.focus(), 20);
   }
   finish(reason) {

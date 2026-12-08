@@ -15,7 +15,7 @@ import { avifReady, imgAttrs, bgUrl, pickUrl, warmImages } from "../shared/image
 
 let activeCombat = null;
 
-function qrPng(text,name="menu-qr.png",color="#14202B"){try{downloadQrPng(text,name,color)}catch(e){toast("متن لینک برای تولید QR طولانی است","warn")}}
+function qrPng(text,name="menu-qr.png",color="#14202B"){try{downloadQrPng(text,name,color)}catch(e){toast("متن لینک برای ساخت کد QR طولانی است.","warn")}}
 /* ---------- sound & haptics ---------- */
 let AC=null;
 function sfx(k){if(!S||!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();const m={tap:[520,.05,'triangle'],up:[660,.18,'sine'],coin:[880,.12,'square'],boom:[90,.3,'sawtooth'],win:[523,.5,'triangle'],lose:[200,.45,'sine'],err:[160,.12,'square']}[k]||[440,.1,'sine'];o.type=m[2];o.frequency.setValueAtTime(m[0],t);if(k==='win'){o.frequency.setValueAtTime(523,t);o.frequency.setValueAtTime(659,t+.12);o.frequency.setValueAtTime(784,t+.24)}if(k==='up')o.frequency.exponentialRampToValueAtTime(990,t+.16);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+m[1]);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+m[1]+.02)}catch(e){}}
@@ -152,7 +152,7 @@ function updateDots(){const d={home:readyItems().length>0,city:questReady()>0,me
  const key=TABS.map(([k])=>d[k]?1:0).join('');if(key===_lastDotKey)return;_lastDotKey=key;
  TABS.forEach(([k])=>{const el=$(`.tab[data-tab="${k}"] .dot`);if(el)el.hidden=!d[k]})}
 
-const SEO_DESC={home:'اصفهان — شهر قابل بازی: کشف مکان‌های تاریخی، مأموریت‌های روزانه، صندوق‌های جایزه و نبرد در شهر اصفهان.',city:'نقشهٔ تعاملی اصفهان: مکان‌های تاریخی، فرهنگی، کافه و رستوران، مسیر امروز و پیشنهادهای نزدیک شما.',battle:'نبرد، محاصره و بازی سریع چوب‌شکن در اصفهان قابل بازی: دستهٔ نبرد، کارنامه و صندوق‌ها.',base:'پایگاه خودت را در اصفهان بساز و ارتقا بده: تالارها، برج‌ها و گنجینه.',club:'جامعه و باشگاه اصفهان: تجربه‌های کاربران، یاری‌رسانی و دوستان.',me:'پروفایل، تنظیمات، نشان‌ها و پیشرفت تو در اصفهان قابل بازی.',menu:'منوی دیجیتال کافه‌ها و رستوران‌های اصفهان: مشاهده آنلاین منو، قیمت‌های روز و ثبت سفارش اختصاصی همکاران منتخب شهر.',partner:'پنل و اشتراک همکاران: منوی دیجیتال، استند QR و مدیریت کسب‌وکار در اصفهان قابل بازی.'};
+const SEO_DESC={home:'اصفهان — شهر قابل بازی: کشف مکان‌های تاریخی، مأموریت‌های روزانه، صندوق‌های جایزه و نبرد در شهر اصفهان.',city:'نقشه تعاملی اصفهان: مکان‌های تاریخی، فرهنگی، کافه و رستوران، مسیر امروز و پیشنهادهای نزدیک تو.',battle:'نبرد، محاصره و بازی سریع چوب‌شکن در اصفهان قابل بازی: دسته نبرد، کارنامه و صندوق‌ها.',base:'پایگاه خودت را در اصفهان بساز و ارتقا بده: تالارها، برج‌ها و گنجینه.',club:'جامعه و باشگاه اصفهان: تجربه‌های کاربران، یاری‌رسانی و دوستان.',me:'پروفایل، تنظیمات، نشان‌ها و پیشرفت تو در اصفهان قابل بازی.',menu:'منوی دیجیتال کافه‌ها و رستوران‌های اصفهان: مشاهده آنلاین منو، قیمت‌های روز و ثبت سفارش اختصاصی همکاران منتخب شهر.',partner:'پنل و اشتراک همکاران: منوی دیجیتال، استند QR و مدیریت کسب‌وکار در اصفهان قابل بازی.'};
 function seoUpdate(tab){try{const d=SEO_DESC[tab]||SEO_DESC.home;const t=document.title;
  const set=(sel,attr,v)=>{const e=document.querySelector(sel);if(e)e.setAttribute(attr,v)};
  set('meta[name="description"]','content',d);set('meta[property="og:description"]','content',d);set('meta[name="twitter:description"]','content',d);
@@ -266,7 +266,7 @@ function cafeRestaurantsSection(){
      </div>
      <p style="margin:0;font-size:.82rem;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.d)}</p>
      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px">
-      <span>${icon('list')} ${fa(prods.length)} قلم در منو</span>
+      <span>${icon('list')} ${fa(prods.length)} محصول</span>
       <span>${icon('walk')} ${fmtDist(dist(p))}</span>
      </div>
      <div class="row" style="gap:6px;margin-top:2px">
@@ -283,7 +283,7 @@ function renderHome(){rollDay();const el=$('#scr-home');const rec=recommend();
  const top=here?{p:here,why:['همین‌جایی']}:rec.length?rec[(S.recSkip||0)%Math.min(rec.length,5)]:null;
  const q=activeQuest();
  el.innerHTML=`<div class="wrap home">
- <div class="greet"><div><small>${greetWord()}${S.streak.n>1?` — ${icon('fire')} ${fa(S.streak.n)} روز پیاپی`:''}</small><h1>${esc(S.name||'کاشف')}، امروز کجا برویم؟</h1></div></div>
+ <div class="greet"><div><small>${greetWord()}${S.streak.n>1?` — ${icon('fire')} ${fa(S.streak.n)} روز پیاپی`:''}</small><h1>${esc(S.name||'کاشف')}، امروز کجا بریم؟</h1></div></div>
  ${readyStrip()}
  <div class="home-grid">
   ${top?heroPlace(top,!!here):`<article class="card empty-state hero-place"><div class="es-ic">${icon('check')}</div><h2>امروز همهٔ مکان‌ها را دیده‌ای!</h2><p>فردا دوباره سر بزن، یا با مأموریت‌ها و نبرد ادامه بده.</p></article>`}
@@ -295,7 +295,7 @@ function renderHome(){rollDay();const el=$('#scr-home');const rec=recommend();
  ${renderHomeSubBox()}
  ${cafeRestaurantsSection()}
  ${rec.length>1?`<section class="block">${sectionH('نزدیک تو',more('نقشه','go','data-to="city" data-sub="map"'),'بر اساس فاصله و علاقه‌هایت')}<div class="hscroll nearby">${rec.filter(r=>!top||r.p.id!==top.p.id).slice(0,8).map(r=>placeTile(r)).join('')}</div></section>`:''}
- <section class="block">${sectionH('تجربهٔ کاشفان',more('بیشتر','go','data-to="club" data-sub="feed"'))}<div class="hscroll feed-strip">${FEED.slice(0,5).map(f=>`<button class="fp" data-act="openPlace" data-id="${f.pl}"><img ${imgAttrs(A[f.img],{cssWidth:128})} alt=""><span><b>${PL[f.pl].n}</b><small>${esc(f.t)}</small><em>${esc(f.u)} — ${icon('heart')} ${fa(f.l)}</em></span></button>`).join('')}</div></section>
+ <section class="block">${sectionH('تجربه کاشفان',more('بیشتر','go','data-to="club" data-sub="feed"'))}<div class="hscroll feed-strip">${FEED.slice(0,5).map(f=>`<button class="fp" data-act="openPlace" data-id="${f.pl}"><img ${imgAttrs(A[f.img],{cssWidth:128})} alt=""><span><b>${PL[f.pl].n}</b><small>${esc(f.t)}</small><em>${esc(f.u)} — ${icon('heart')} ${fa(f.l)}</em></span></button>`).join('')}</div></section>
  <p class="foot-note">${icon('shield')}<span>هنگام راه رفتن به گوشی نگاه نکن؛ بعد از رسیدن و توقف، ثبت حضور کن.</span></p>
  </div>`;
 }
@@ -327,7 +327,7 @@ function renderHomeSubBox(){
   .sort((a,b)=>b.expired.end-a.expired.end)[0];
  const sid=(current||previous||states[0]).place.id;
  const refreshAt=Math.min(...states.flatMap(({active,upcoming})=>[active?.end??Infinity,upcoming[0]?.start??Infinity]));
- const heading=current?'پنل مدیریت کسب‌وکار':previous?'اشتراک کسب‌وکارت به پایان رسیده':'کسب‌وکارت را به اصفهان معرفی کن';
+ const heading=current?'پنل مدیریت کسب‌وکار':previous?'اشتراک کسب‌وکارت به پایان رسیده':'کسب‌وکارت را به اصفهان معرفی کن';
  const description=current?esc(current.place.n):previous?
   `با تمدید اشتراک «${esc(previous.place.n)}»، دوباره به پنل مدیریت دسترسی پیدا کن.`:
   'با منوی دیجیتال، کد QR و باشگاه مشتریان، کسب‌وکارت را به کاشفان اصفهان معرفی کن.';
@@ -340,7 +340,7 @@ function renderHomeSubBox(){
   ${current?`<div class="home-merchant-validity"><b>اشتراک فعال${current.curPlan?' · '+esc(current.curPlan.name):''}</b>
    <small data-sub-end="${current.active.end}">${homeSubRemaining(current.active.end,time)}</small></div>
   <div class="home-merchant-actions">
-   <button type="button" class="btn ghost" data-act="viewMenu" data-id="${sid}">${icon('book')} مشاهدهٔ منو</button>
+   <button type="button" class="btn ghost" data-act="viewMenu" data-id="${sid}">${icon('book')} مشاهده منو</button>
    <button type="button" class="btn ghost" data-act="mQrPrint" data-sid="${sid}">${icon('qr')} استند QR</button>
    <button type="button" class="btn ghost" data-act="partner" data-sid="${sid}">${icon('gift')} مدیریت اشتراک</button>
   </div>`:''}
@@ -392,16 +392,16 @@ function renderCity(){const el=$('#scr-city');const sub=SUB.city;
 }
 function questsView(){const list=QUESTS.map(q=>({q,lock:!questUnlocked(q),claimed:!!S.questClaim[q.id],done:q.steps.filter(stepDone).length})).sort((a,b)=>(a.claimed-b.claimed)||(a.lock-b.lock)||(b.done/b.q.steps.length-a.done/a.q.steps.length));
  return `<div class="wrap list-page">${sectionH('مأموریت‌های شهری','',`هر مأموریت تو را قدم‌به‌قدم به چند مکان مرتبط می‌برد. ${fa(Object.keys(S.questClaim).length)} از ${fa(QUESTS.length)} انجام شده.`)}<div class="quest-grid">${list.map(({q,lock,claimed,done})=>{const ready=!lock&&!claimed&&questComplete(q);
- return `<article class="card quest ${lock?'locked':''} ${claimed?'claimed':''} ${ready?'ready':''}"><div class="q-img"><img ${imgAttrs(A[q.img],{cssWidth:380,sizes:'(max-width: 700px) calc(100vw - 32px), 380px'})} alt="">${lock?`<span class="tag">${icon('lock')} از سطح ${fa(q.lock)}</span>`:claimed?`<span class="tag ok">${icon('check')} انجام شد</span>`:`<span class="tag">${fa(done)} از ${fa(q.steps.length)} قدم</span>`}</div><div class="q-body"><h3>${q.t}</h3><p>${q.story}</p>${lock?'':progress(done,q.steps.length,'teal')}<ol class="steps">${q.steps.map(s=>{const d=stepDone(s);return `<li class="${d?'done':''}"><span>${d?icon('check'):icon(s.k==='visit'?'pin':s.k==='walk'?'walk':'camera')}</span>${s.k==='visit'&&!lock&&!d?`<button class="link" data-act="openPlace" data-id="${s.pl}">${s.t}</button>`:s.k==='photo'&&!lock&&!d?`<button class="link" data-act="post">${s.t}</button>`:`<em>${s.t}</em>`}</li>`}).join('')}</ol><div class="q-foot">${rewardChips({xp:q.xp,gems:q.gems,dp:q.dp})}${ready?`<button class="btn gold wide" data-act="claimQuest" data-id="${q.id}">${icon('gift')} دریافت پاداش</button>`:''}</div>${q.real?`<small class="muted">${icon('gift')} همراه با ${q.real} از همکاران (نمونه)</small>`:''}</div></article>`}).join('')}</div></div>`}
+ return `<article class="card quest ${lock?'locked':''} ${claimed?'claimed':''} ${ready?'ready':''}"><div class="q-img"><img ${imgAttrs(A[q.img],{cssWidth:380,sizes:'(max-width: 700px) calc(100vw - 32px), 380px'})} alt="">${lock?`<span class="tag">${icon('lock')} از سطح کاشف ${fa(q.lock)}</span>`:claimed?`<span class="tag ok">${icon('check')} انجام شد</span>`:`<span class="tag">${fa(done)} از ${fa(q.steps.length)} قدم</span>`}</div><div class="q-body"><h3>${q.t}</h3><p>${q.story}</p>${lock?'':progress(done,q.steps.length,'teal')}<ol class="steps">${q.steps.map(s=>{const d=stepDone(s);return `<li class="${d?'done':''}"><span>${d?icon('check'):icon(s.k==='visit'?'pin':s.k==='walk'?'walk':'camera')}</span>${s.k==='visit'&&!lock&&!d?`<button class="link" data-act="openPlace" data-id="${s.pl}">${s.t}</button>`:s.k==='photo'&&!lock&&!d?`<button class="link" data-act="post">${s.t}</button>`:`<em>${s.t}</em>`}</li>`}).join('')}</ol><div class="q-foot">${rewardChips({xp:q.xp,gems:q.gems,dp:q.dp})}${ready?`<button class="btn gold wide" data-act="claimQuest" data-id="${q.id}">${icon('gift')} دریافت پاداش</button>`:''}</div>${q.real?`<small class="muted">${icon('gift')} همراه با ${q.real} از همکاران (نمونه)</small>`:''}</div></article>`}).join('')}</div></div>`}
 function localView(){const biz=PLACES.filter(p=>p.biz);return `<div class="wrap list-page">${sectionH('همکاران محلی','',`کافه‌ها، رستوران‌ها و فروشگاه‌های همکار برای حضور تو پیشنهاد دارند. خرید هیچ‌وقت اجباری نیست.`)}
  <div class="card sponsor"><img ${imgAttrs(A.p_bazaar,{cssWidth:72})} alt=""><div><span class="ad-tag">تبلیغ</span><b>هفتهٔ صنایع‌دستی قیصریه</b><p>قلمکار، مس و مینا؛ بازدید از بازار قیصریه این هفته صندوق کشف دارد.</p><button class="btn ghost sm" data-act="openPlace" data-id="qeysarieh">${icon('pin')} نمایش روی نقشه</button></div></div>
  <div class="biz-grid">${biz.map(p=>{const o=OFFERS[p.id];const here=visitedToday(p.id),used=S.redeemed[p.id]===today();return `<article class="card biz" style="--c:${CATS[p.cat].c}"><div class="biz-h">${placeThumb(p,'sm')}<div><b>${p.n}</b><small>${CATS[p.cat].n} — ${fmtDist(dist(p))}</small></div><span class="partner">همکار</span></div><p>${p.d}</p><div class="offer">${icon('gift')}<div><b>${o.t}</b><small>${o.b}${o.grant&&bLvl('bazaar')>1?' — +'+fa((bazaarMul()-1)*100)+'٪ با بازارچه':''}</small></div></div>${used?`<button class="btn ghost wide" disabled>${icon('check')} امروز استفاده شد</button>`:here?`<button class="btn gold wide" data-act="redeem" data-id="${p.id}">دریافت پیشنهاد</button>`:`<button class="btn blue wide" data-act="openPlace" data-id="${p.id}">${icon('nav')} برو و ثبت حضور کن</button>`}<div class="row" style="margin-top:8px;gap:6px"><button class="btn ghost sm grow" data-act="viewMenu" data-id="${p.id}">${icon('book')} منوی دیجیتال</button><button class="btn ghost sm" data-act="manageMenu" data-id="${p.id}" title="مدیریت و اشتراک منو">${icon('settings')}</button></div></article>`}).join('')}</div>
  <p class="note">${icon('info')} پیشنهادها برچسب روشن دارند و ترتیب پیشنهاد مکان‌ها را تغییر نمی‌دهند. در این نسخهٔ نمایشی، کسب‌وکارها نمونه‌اند و تخفیف واقعی صادر نمی‌شود.</p>
- <div class="card partner-cta"><span class="pc-ic">${icon('store')}</span><div><b>کسب‌وکار محلی داری؟</b><p>اشتراک دوره‌ای منوی دیجیتال، لینک و QR اختصاصی، و حضور در مسیر کاشفان شهر.</p></div><button class="btn gold" data-act="partner">اشتراک و مدیریت منو</button></div></div>`}
+ <div class="card partner-cta"><span class="pc-ic">${icon('store')}</span><div><b>کسب‌وکار محلی داری؟</b><p>اشتراک دوره‌ای منوی دیجیتال، لینک و کد QR اختصاصی، و حضور در مسیر کاشفان شهر.</p></div><button class="btn gold" data-act="partner">اشتراک و مدیریت منو</button></div></div>`}
 function redeem(id){const o=OFFERS[id];if(!visitedToday(id))return toast('اول در همین مکان ثبت حضور کن.','warn');if(S.redeemed[id]===today())return;S.redeemed[id]=today();
  if(o.buff)S.buffs.push({k:o.buff.k,m:o.buff.m,end:now()+o.buff.h*3600000,l:o.buff.l});
  const got=o.grant?grant({coins:Math.round(o.grant.coins*bazaarMul())},true):{};save();sfx('coin');
- modal({title:'پیشنهاد فعال شد',body:`<p><b>${o.t}</b></p><p>${o.b}</p>${got.coins?rewardChips(got):''}<p class="muted">در نسخهٔ نمایشی، کد تخفیف واقعی صادر نمی‌شود؛ در نسخهٔ نهایی، فروشنده کد را تأیید می‌کند.</p>`,actions:[{t:'باشه',cls:'gold',close:1}],onClose:rerender})}
+ modal({title:'پیشنهاد فعال شد',body:`<p><b>${o.t}</b></p><p>${o.b}</p>${got.coins?rewardChips(got):''}<p class="muted">در نسخه نمایشی، کد تخفیف واقعی صادر نمی‌شه؛ در نسخه نهایی، فروشنده کد رو تایید می‌کنه.</p>`,actions:[{t:'باشه',cls:'gold',close:1}],onClose:rerender})}
 
 /* ---------- map ---------- */
 function buildMap(body){body.innerHTML=`<div class="map-layout"><div class="map-wrap" id="mapWrap"><div class="map-stage" id="mapStage"><img class="map-img" ${imgAttrs(A.map,{cssWidth:768,sizes:'768px',eager:true})} alt="نقشهٔ مصور اصفهان" draggable="false"><svg class="map-route" id="mapRoute" viewBox="0 0 ${CITY.w} ${CITY.h}"></svg><svg class="map-plan" id="mapPlan" viewBox="0 0 ${CITY.w} ${CITY.h}"></svg><div id="pins"></div><div class="me-pin" id="meMarker" aria-label="موقعیت تو"><span><img ${imgAttrs(A.hero,{cssWidth:40,eager:true})} alt=""></span></div></div>
@@ -446,10 +446,10 @@ function selectPlace(id,center=true){selPlace=id;if(TAB!=='city'||SUB.city!=='ma
 function placeCard(){const c=$('#placeCard');if(!c)return;const p=PL[selPlace];drawPeek();if(!p){c.hidden=true;return}c.hidden=false;const d=dist(p),here=d<=18,first=!S.visits[p.id],today_=visitedToday(p.id),r=placeRewards(p),cat=CATS[p.cat];
  c.style.setProperty('--c',cat.c);const quizOpen=QUIZ[p.id]&&S.quiz[p.id]===undefined;
  c.innerHTML=`<span class="grab" aria-hidden="true"></span><button class="icon-btn pc-x" data-act="closePlace" aria-label="بستن">${icon('close')}</button><div class="pc-main">${placeThumb(p,'pc-img')}<div class="pc-txt">${catTag(p)}${p.biz?'<span class="partner">همکار</span>':''}<h3>${p.n}</h3><span class="pc-d ${today_?'ok':here?'here':''}">${today_?`${icon('check')} امروز ثبت شد`:here?`${icon('pin')} رسیده‌ای! ثبت حضور کن`:`${icon('walk')} ${fmtDist(d)} — حدود ${fa(walkMin(d))} دقیقه پیاده`}</span></div></div>
- ${today_?(quizOpen||OFFERS[p.id]?`<p class="pc-hint">${quizOpen?'یک پرسش کوتاه دربارهٔ این مکان منتظر توست.':'پیشنهاد همکار این مکان فعال است.'}</p>`:''):`<div class="pc-rw">${first?`<span class="first"><img ${imgAttrs(A.chest,{cssWidth:24,eager:true})} alt="">صندوق کشف</span>`:'<span class="again">بازدید دوباره</span>'}${rewardChips({xp:r.xp,coins:r.coins,dp:r.dp})}</div>`}
+ ${today_?(quizOpen||OFFERS[p.id]?`<p class="pc-hint">${quizOpen?'یک پرسش کوتاه درباره این مکان منتظر توست.':'پیشنهاد همکار این مکان فعال است.'}</p>`:''):`<div class="pc-rw">${first?`<span class="first"><img ${imgAttrs(A.chest,{cssWidth:24,eager:true})} alt="">صندوق کشف</span>`:'<span class="again">بازدید دوباره</span>'}${rewardChips({xp:r.xp,coins:r.coins,dp:r.dp})}</div>`}
  <div class="pc-actions">${today_?`${quizOpen?`<button class="btn gold grow" data-act="quiz" data-id="${p.id}">${icon('book')} پرسش فرهنگی</button>`:''}${OFFERS[p.id]&&S.redeemed[p.id]!==today()?`<button class="btn gold grow" data-act="redeem" data-id="${p.id}">${icon('gift')} پیشنهاد همکار</button>`:''}<button class="btn ${quizOpen||OFFERS[p.id]?'ghost':'blue grow'}" data-act="post" data-id="${p.id}">${icon('camera')} ثبت تجربه</button>`:here?`<button class="btn gold grow" data-act="checkin" data-id="${p.id}">${icon('pin')} ثبت حضور</button>`:`<button class="btn gold grow" data-act="walk" data-id="${p.id}">${icon('nav')} برو اینجا</button>`}${p.biz?`<button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}" title="مشاهده منوی دیجیتال">${icon('book')}</button>`:''}<button class="btn ghost" data-act="placeInfo" data-id="${p.id}">${icon('info')} درباره</button></div>`}
 function placeInfo(id){const p=PL[id],cat=CATS[p.cat];const posts=[...S.posts.filter(x=>x.pl===id&&x.st==='ok'),...FEED.filter(f=>f.pl===id)];
- modal({title:p.n,wide:true,img:p.img?A[p.img]:'',body:`<p class="cat-line" style="--c:${cat.c}">${icon(cat.ic)} ${cat.n} — ${p.crowd>.7?'معمولاً شلوغ':p.crowd<.35?'معمولاً خلوت':'ازدحام متوسط'}</p><p>${p.d}</p><ul class="facts">${p.f.map(f=>`<li>${icon('sparkle')}${f}</li>`).join('')}</ul>${QUIZ[id]?`<div class="note">${icon('book')} این مکان یک پرسش فرهنگی دارد؛ بعد از ثبت حضور باز می‌شود.${S.quiz[id]!==undefined?' (پاسخ داده‌ای)':''}</div>`:''}${OFFERS[id]?`<div class="offer">${icon('gift')}<div><b>پیشنهاد همکار: ${OFFERS[id].t}</b><small>${OFFERS[id].b}</small></div></div>`:''}${p.biz?`<div class="card" style="margin-top:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>منوی دیجیتال ${p.n}</b><small class="muted" style="display:block">مشاهده اقلام، قیمت‌ها و تماس</small></div><button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}">${icon('book')} مشاهده منو</button></div>`:''}${posts.length?`<h4>تجربهٔ کاشفان</h4>${posts.slice(0,3).map(x=>`<div class="mini-post">${x.img?`<img ${imgAttrs(x.img.startsWith('data:')?x.img:A[x.img],{cssWidth:64,eager:true})} alt="">`:''}<div><b>${esc(x.u||S.name||'تو')}</b><p>${esc(x.t)}</p></div></div>`).join('')}`:''}`,actions:[visitedToday(id)?{t:'ثبت تجربه',cls:'blue',close:1,fn:()=>postForm(id)}:{t:dist(p)<=18?'ثبت حضور':'برو اینجا',cls:'gold',close:1,fn:()=>{selectPlace(id);dist(p)<=18?checkIn(id):walkTo(id)}},{t:'بستن',cls:'ghost',close:1}]})}
+ modal({title:p.n,wide:true,img:p.img?A[p.img]:'',body:`<p class="cat-line" style="--c:${cat.c}">${icon(cat.ic)} ${cat.n} — ${p.crowd>.7?'معمولا شلوغ':p.crowd<.35?'معمولا خلوت':'ازدحام متوسط'}</p><p>${p.d}</p><ul class="facts">${p.f.map(f=>`<li>${icon('sparkle')}${f}</li>`).join('')}</ul>${QUIZ[id]?`<div class="note">${icon('book')} این مکان یک پرسش فرهنگی دارد؛ بعد از ثبت حضور باز می‌شود.${S.quiz[id]!==undefined?' (پاسخ داده‌ای)':''}</div>`:''}${OFFERS[id]?`<div class="offer">${icon('gift')}<div><b>پیشنهاد همکار: ${OFFERS[id].t}</b><small>${OFFERS[id].b}</small></div></div>`:''}${p.biz?`<div class="card" style="margin-top:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>منوی دیجیتال ${p.n}</b><small class="muted" style="display:block">مشاهده محصولات، قیمت‌ها و تماس</small></div><button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}">${icon('book')} مشاهده منو</button></div>`:''}${posts.length?`<h4>تجربه کاشفان</h4>${posts.slice(0,3).map(x=>`<div class="mini-post">${x.img?`<img ${imgAttrs(x.img.startsWith('data:')?x.img:A[x.img],{cssWidth:64,eager:true})} alt="">`:''}<div><b>${esc(x.u||S.name||'تو')}</b><p>${esc(x.t)}</p></div></div>`).join('')}`:''}`,actions:[visitedToday(id)?{t:'ثبت تجربه',cls:'blue',close:1,fn:()=>postForm(id)}:{t:dist(p)<=18?'ثبت حضور':'برو اینجا',cls:'gold',close:1,fn:()=>{selectPlace(id);dist(p)<=18?checkIn(id):walkTo(id)}},{t:'بستن',cls:'ghost',close:1}]})}
 function walkTo(id){const p=PL[id];if(walking)return;const from={...S.me},d=dist(p);const dur=clamp(d/260,1.2,4.2)*1000;const ov=$('#walkOv');const t0=performance.now();
  const route=$('#mapRoute');route.innerHTML=`<line x1="${from.x}" y1="${from.y}" x2="${p.x}" y2="${p.y}"/>`;ov.hidden=false;
  walking={id,stop:false};drawPeek();let walked=0;
@@ -631,13 +631,13 @@ function renderBattle(){const el=$('#scr-battle');const L=league(),lg=LEAGUES[L]
   </div>
   <p class="fair">${icon('shield')} ${S.firstBattle?'اولین نبرد با حریف آسان است.':`حریف هم‌سطح تو انتخاب می‌شود: کارت‌های حریف سطح ${fa(foeCardLvl())}، میانگین کارت‌های تو ${faD(S.deck.reduce((s,k)=>s+S.cards[k].lvl,0)/8)}.`} <button class="link" data-act="howPlay">${icon('help')} راهنما</button></p></section>
  <section class="card chest-card">${sectionH('صندوق‌ها','',`پیروزی = صندوق — کشف مکان تازه = صندوق کشف فوری`)}${chestSlots()}</section>
- <section class="card deck-card">${sectionH('دستهٔ نبرد',`<span class="count">${icon('bolt')} میانگین ${faD(avg)}</span>`,ups?`${fa(ups)} کارت آمادهٔ ارتقاست`:'کارتی را لمس کن تا ارتقا بدهی یا جابه‌جا کنی.')}<div class="deck">${S.deck.map(k=>cardTile(k,true)).join('')}</div>
+ <section class="card deck-card">${sectionH('دسته نبرد',`<span class="count">${icon('bolt')} میانگین ${faD(avg)}</span>`,ups?`${fa(ups)} کارت آماده ارتقاست`:'کارتی را لمس کن تا ارتقا بدهی یا جابه‌جا کنی.')}<div class="deck">${S.deck.map(k=>cardTile(k,true)).join('')}</div>
   <h3 class="sub-h">مجموعه <small>کارت‌های بیرون از دسته</small></h3><div class="deck coll">${Object.keys(CARDS).filter(k=>!S.deck.includes(k)).map(k=>S.cards[k]?cardTile(k,false):`<div class="ccard locked"><img ${imgAttrs(cardArt(k),{cssWidth:76})} alt=""><b>${CARDS[k].n}</b><small>${icon('lock')} با کشف مکان‌ها</small></div>`).join('')}</div></section>
  <section class="card record-card">${sectionH('کارنامه')}<div class="record"><div><b>${fa(st.arena.wins)}<small>/${fa(st.arena.played)}</small></b><span>برد آوردگاه</span></div><div><b>${fa(st.arena.crowns)}</b><span>تاج</span></div><div><b>${fa(st.siege.wins)}<small>/${fa(st.siege.played)}</small></b><span>برد محاصره</span></div><div><b>${fa(st.siege.stars)}</b><span>ستاره</span></div></div>
  <p class="chop-rec">${icon('bolt')} رکورد چوب‌شکن: <b>${fa((S.chop&&S.chop.best)||0)}</b> — <b>${fa((S.chop&&S.chop.played)||0)}</b> بار بازی</p>
  ${st.history.length?`<div class="hist">${st.history.slice(0,6).map(r=>`<div class="h-row ${r.result}"><span class="h-res">${r.result==='win'?'برد':r.result==='draw'?'مساوی':'باخت'}</span><b>${r.mode==='arena'?'آوردگاه':'محاصره'} — ${esc(r.foe||'')}</b><small>${r.friendly?'دوستانه':(r.tr>=0?'+':'−')+fa(Math.abs(r.tr||0))+' کاپ'}</small></div>`).join('')}</div>`:'<p class="muted">هنوز نبردی نکرده‌ای. اولین نبرد آسان است!</p>'}</section>
  </div>`}
-function howPlay(){modal({title:'راهنمای بازی',body:`<div class="how"><h3>${icon('swords')} آوردگاه</h3><ul><li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه‌ای دارد.</li><li>کارت را انتخاب کن و نیمهٔ پایین میدان را لمس کن. طلسم‌ها همه‌جا کار می‌کنند.</li><li>برج کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li></ul><h3>${icon('castle')} محاصره</h3><ul><li>نیرو را انتخاب کن و حاشیهٔ سبز بیرون دیوار را لمس کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li></ul><h3>${icon('up')} قوی‌تر شدن</h3><ul><li>صندوق‌ها کارت می‌دهند؛ با کارت و سکه، کارت‌ها را ارتقا بده.</li><li>کشف مکان‌های تازه، کارت‌های جدید را باز می‌کند.</li></ul><h3>${icon('bolt')} چوب‌شکن</h3><ul><li>نیمهٔ چپ یا راست صفحه را لمس کن (یا کلید ← و →) تا کاراته‌کار تنه را بشکند.</li><li>از شاخه‌ها دور شو و نوار زمان را پر نگه دار؛ ضربهٔ پشت‌سرهم کمبو می‌سازد.</li><li>برای هر بازی سکه و تجربه می‌گیری؛ جایزه در روز برای ۵ بازی اول حساب می‌شود.</li></ul></div>`,actions:[{t:'فهمیدم',cls:'gold',close:1}]})}
+function howPlay(){modal({title:'راهنمای بازی',body:`<div class="how"><h3>${icon('swords')} آوردگاه</h3><ul><li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه‌ای دارد.</li><li>کارت را انتخاب کن و نیمه پایین میدان را لمس کن. طلسم‌ها همه‌جا کار می‌کنند.</li><li>برج کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li></ul><h3>${icon('castle')} محاصره</h3><ul><li>نیرو را انتخاب کن و حاشیه سبز بیرون دیوار را لمس کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li></ul><h3>${icon('up')} قوی‌تر شدن</h3><ul><li>صندوق‌ها کارت می‌دهند؛ با کارت و سکه، کارت‌ها را ارتقا بده.</li><li>با کشف مکان‌های تازه صندوق کشف می‌گیری؛ با رسیدن به ۲، ۴، ۷ و ۱۰ مکان، کارت تازه باز می‌کنی.</li></ul><h3>${icon('bolt')} چوب‌شکن</h3><ul><li>نیمه چپ یا راست صفحه را لمس کن (یا کلید ← و →) تا کاراته‌کار تنه را بشکند.</li><li>از شاخه‌ها دور شو و نوار زمان را پر نگه دار؛ ضربه پشت‌سرهم کمبو می‌سازد.</li><li>برای هر بازی سکه و تجربه می‌گیری؛ جایزه در روز برای ۵ بازی اول حساب می‌شود.</li></ul></div>`,actions:[{t:'فهمیدم',cls:'gold',close:1}]})}
 function cardTile(k,inDeck){const c=CARDS[k],o=S.cards[k];const need=CARD_UP[o.lvl]||0;const can=o.lvl<CARD_MAX&&o.n>=need;
  return `<button class="ccard ${inDeck?'in':''} ${can?'can':''} ${['sentinel','spark','volley','heal'].includes(k)?'variant v-'+k:''}" data-act="card" data-k="${k}" aria-label="${c.n}، سطح ${fa(o.lvl)}"><span class="cost">${fa(c.cost)}</span><img ${imgAttrs(cardArt(k),{cssWidth:76,eager:inDeck})} alt=""><b>${c.n}</b><span class="lv">سطح ${fa(o.lvl)}</span>${o.lvl<CARD_MAX?`<span class="cprog">${progress(o.n,need,can?'gold':'teal')}<small>${fa(o.n)}/${fa(need)}</small></span>`:`<span class="cprog max">حداکثر</span>`}${can?`<i class="up-badge">${icon('up')}</i>`:''}</button>`}
 function cardSheet(k){const c=CARDS[k],o=S.cards[k],m=1+.1*(o.lvl-1),m2=1+.1*o.lvl,need=CARD_UP[o.lvl]||0,cost=CARD_COST[o.lvl]||0,inDeck=S.deck.includes(k);const can=o.lvl<CARD_MAX&&o.n>=need;
@@ -682,7 +682,7 @@ function genClubToken(sid='global'){
  const C=S.customerClub;const day=new Date().toLocaleDateString('en-CA');
  if((C.tokens||[]).some(t=>t.customer===C.customer&&t.day===day&&t.state==='confirmed'))return toast('خرید پاداش‌دار امروزت قبلاً ثبت شده است.','warn');
  let t=(C.tokens||[]).find(t=>t.customer===C.customer&&t.state==='issued'&&t.expires>now());
- if(t){toast('کد خرید فعال شما هنوز معتبر است.','ok');return rerender();}
+ if(t){toast('کد خریدت هنوز اعتبار داره.','ok');return rerender();}
  const bytes=new Uint8Array(4);crypto.getRandomValues(bytes);
  const code='JL'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
  const token={id:'POS-'+Math.random().toString(36).slice(2,10),code,sid,customer:C.customer,day,issuedAt:now(),expires:now()+5*60000,state:'issued'};
@@ -692,7 +692,7 @@ function simConfirmClubToken(code,sid='global'){
  const C=S.customerClub;const token=(C.tokens||[]).find(x=>x.code===code);
  if(!token)return toast('کد خرید یافت نشد.','warn');
  if(token.state!=='issued')return toast('این کد قبلاً تأیید یا باطل شده است.','warn');
- if(token.expires<=now())return toast('مهلت استفاده از این کد منقضی شده است. کد جدید بگیرید.','warn');
+ if(token.expires<=now())return toast('مهلت استفاده از این کد منقضی شده است. کد تازه بگیر.','warn');
  const day=new Date().toLocaleDateString('en-CA');
  if((C.tokens||[]).some(x=>x.id!==token.id&&x.customer===token.customer&&x.day===day&&x.state==='confirmed'))return toast('خرید پاداش‌دار امروز قبلاً تأیید شده است.','warn');
  token.state='confirmed';token.confirmedAt=now();
@@ -711,7 +711,7 @@ function redeemClubCoupon(){
  const code='CP-JL'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
  C.coupons=Array.isArray(C.coupons)?C.coupons:[];
  C.coupons.push({id:'CP-'+Math.random().toString(36).slice(2,10),code,title:'کوپن تخفیف ۲۵٪ کافه و کسب‌وکار',pct:25,issuedAt:now(),expires:now()+7*864e5,used:false});
- save();toast('تبریک! کوپن تخفیف ۲۵٪ صادر شد و ۶۰۰ سکه کسر گردید.','ok');rerender();
+ save();toast('آفرین! کوپن با موفقیت ثبت شد و ۶۰۰ سکه از حسابت کم شد.','ok');rerender();
 }
 function customerClubView(){
  const C=S.customerClub,sid='global';
@@ -733,7 +733,7 @@ function customerClubView(){
      </div>
      <p class="muted" style="margin:0;font-size:.84rem">کد مشتری اختصاصی: <code style="font-family:monospace;font-weight:800;color:var(--teal2);direction:ltr;background:var(--surface3);padding:2px 8px;border-radius:6px">${esc(C.customer)}</code></p>
     </div>
-    <span class="pill" style="background:var(--teal-soft);color:var(--teal2);font-weight:800;font-size:.78rem">عضویت وفاداری فعال</span>
+    <span class="pill" style="background:var(--teal-soft);color:var(--teal2);font-weight:800;font-size:.78rem">عضویت باشگاهت فعاله.</span>
    </div>
    <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;text-align:center">
     <div style="background:var(--surface);padding:10px;border-radius:10px;border:1px solid var(--line)">
@@ -752,7 +752,7 @@ function customerClubView(){
   </section>
 
   <section class="card">
-   ${sectionH('دریافت کد خرید حضوری', '', 'یک کد همگانی برای همهٔ کسب‌وکارهای همکار؛ پس از خرید، کد را به صندوقدار نشان دهید.')}
+   ${sectionH('دریافت کد خرید حضوری', '', 'یک کد همگانی برای همه کسب‌وکارهای همکار؛ پس از خرید، کد رو به صندوقدار نشون بده.')}
    <div style="background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center">
     <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
      <b style="font-size:1rem;color:var(--text)">کد خرید همگانی باشگاه مشتریان</b>
@@ -770,7 +770,7 @@ function customerClubView(){
       <code style="font-family:monospace;font-size:1.6rem;font-weight:900;letter-spacing:3px;color:var(--teal2);direction:ltr;background:var(--surface);padding:6px 20px;border-radius:10px;border:1.5px solid var(--teal)">${esc(activeToken.code)}</code>
      </div>
      <p class="muted" style="font-size:.78rem;margin:0 0 14px">
-      اعتبار تا ${new Date(activeToken.expires).toLocaleTimeString('fa-IR')} (۵ دقیقه از صدور)
+      این کد تا ۵ دقیقه بعد از صدورش اعتبار داره؛ تا ساعت ${new Date(activeToken.expires).toLocaleTimeString('fa-IR')}
      </p>
      <div class="row wrap-row" style="gap:10px;justify-content:center">
       <button class="btn ghost sm" data-act="copyClubToken" data-code="${esc(activeToken.code)}">${icon('copy')} کپی کد خرید</button>
@@ -779,7 +779,7 @@ function customerClubView(){
     ` : `
      <div style="padding:16px 0">
       <p style="font-size:.86rem;color:var(--muted);margin-bottom:14px">
-       پس از پرداخت حضوری در هر کسب‌وکار همکار، دکمهٔ زیر را لمس کنید تا کد یک‌بارمصرف خرید برای شما صادر شود.
+       بعد از خرید حضوری از یکی از کسب‌وکارهای همکار، دکمه زیر رو بزن تا کد یک‌بارمصرف خریدت صادر بشه.
       </p>
       <button class="btn gold" data-act="genClubToken" data-sid="${sid}">
        ${icon('qr')} صدور کد یک‌بارمصرف خرید حضوری
@@ -791,14 +791,14 @@ function customerClubView(){
       ${icon('qr')}
      </div>
      <div style="font-size:.78rem;color:var(--muted);line-height:1.45">
-      <b>اسکن استند کنار صندوق:</b> در صورت حضور در کافه، می‌توانید با دوربین گوشی QR استند روی پیشخوان را اسکن کنید تا مستقیماً به همین صفحه هدایت شوید.
+      <b>اسکن استند کنار صندوق:</b> استند رو اسکن کن تا مستقیم وارد همین صفحه بشی.
      </div>
     </div>
    </div>
   </section>
 
   <section class="card">
-   ${sectionH('پل پاداش: تبدیل سکهٔ بازی به تخفیف کافه', '', 'با ترکیب خرید واقعی و بازی در شهر، کوپن تخفیف ۲۵٪ دریافت کنید.')}
+   ${sectionH('پل پاداش: تبدیل سکهٔ بازی به تخفیف کافه', '', 'با ترکیب خرید واقعی و بازی در شهر، کوپن تخفیف ۲۵٪ بگیر.')}
    <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:14px">
     <div style="display:flex;flex-direction:column;gap:8px;font-size:.84rem">
      <div style="display:flex;align-items:center;gap:8px;color:${hasPurchase?'var(--teal2)':'var(--muted)'}">
@@ -818,7 +818,7 @@ function customerClubView(){
    <button class="btn gold grow" data-act="redeemClubCoupon" style="width:100%;height:46px;justify-content:center" ${canRedeem?'':'disabled'}>
     ${icon('gift')} دریافت کوپن تخفیف ۲۵٪ با کسر ۶۰۰ سکه
    </button>
-   ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">برای فعال‌سازی دکمه، تمام ۳ شرط بالا را کامل کنید.</p>` : ''}
+   ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">هر ۳ شرط رو کامل کن.</p>` : ''}
   </section>
 
   ${myCoupons.length ? `
@@ -842,7 +842,7 @@ function customerClubView(){
   ` : ''}
 
   <section class="card">
-   ${sectionH('سوابق خریدهای حضوری تأییدشده', '', 'خریدهایی که توسط فروشنده تأیید شده‌اند.')}
+   ${sectionH('سوابق خریدهای حضوری تاییدشده', '', 'خریدهایی که صندوقدار تایید کرده.')}
    ${confirmedTokens.length ? `
     <div style="display:flex;flex-direction:column;gap:8px">
      ${confirmedTokens.slice().reverse().map(t=>`
@@ -856,7 +856,7 @@ function customerClubView(){
      `).join('')}
     </div>
    ` : `
-    <p class="muted" style="text-align:center;padding:18px 0;margin:0;font-size:.85rem">هنوز خرید حضوری برای شما ثبت و تأیید نشده است.</p>
+    <p class="muted" style="text-align:center;padding:18px 0;margin:0;font-size:.85rem">هنوز خرید حضوری برات ثبت نشده.</p>
    `}
   </section>
  </div>`;
@@ -902,7 +902,7 @@ function partnerHubView(){
      </span>
     </div>
     <p style="margin:0;font-size:.85rem;color:var(--muted);line-height:1.5">
-     ${active ? `اشتراک این کسب‌وکار تا تاریخ ${new Date(active.end).toLocaleDateString('fa-IR')} معتبر است. تمامی امکانات منو، باشگاه و پنل مدیریت فعال می‌باشند.` : 'با فعال‌سازی یکی از پلن‌های زیر، منوی آنلاین، کد QR، سیستم باشگاه مشتریان و پنل مدیریت اختصاصی برای شما باز خواهد شد.'}
+     ${active ? `اشتراک این کسب‌وکار تا تاریخ ${new Date(active.end).toLocaleDateString('fa-IR')} معتبر است. همه امکانات منو، باشگاه و پنل مدیریت فعال است.` : 'با فعال کردن اشتراک، این بخش هم برات باز می‌شه.'}
     </p>
    </div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -1005,7 +1005,7 @@ function partnerQuickCheckout(planId, sid){
    </div>
    <p style="margin:8px 0 0;font-size:.85rem;color:var(--muted)">دورهٔ ۳۰ روزه: از <b>${new Date(start).toLocaleDateString('fa-IR')}</b> تا <b>${new Date(end).toLocaleDateString('fa-IR')}</b></p>
   </div>
-  <p style="font-size:.9rem;line-height:1.6">در این نسخهٔ شبیه‌ساز، با تأیید پرداخت، اشتراک فوراً فعال شده و پنل مدیریت همکاران برای این کسب‌وکار باز خواهد شد.</p>
+  <p style="font-size:.9rem;line-height:1.6">اشتراکت همون لحظه فعال می‌شه و پنل برات باز می‌شه.</p>
   <p class="muted" style="font-size:.8rem">${icon('info')} تراکنش مالی واقعی انجام نمی‌شود و محیط کاملاً آزمایشی است.</p>`,
   actions: [
    {
@@ -1035,7 +1035,7 @@ function renderClub(){const el=$('#scr-club');const sub=SUB.club==='rank'?'rank'
 function renderPartner(){const el=$('#scr-partner');if(!el)return;
  el.innerHTML=`<div class="wrap partner-page"><div class="sec-h wrap-h" style="margin-bottom:14px"><div><h2>پنل و اشتراک همکاران</h2><p>خرید پلن، مدیریت منو و باشگاه کسب‌وکار شما در یک صفحهٔ کامل و مجزا</p></div><div class="head-actions"><button class="btn ghost sm" data-act="goHome">${icon('arrow')} بازگشت به خانه</button></div></div>${partnerHubView()}</div>`}
 function rankView(){const b=board();
- return `<div class="club-grid"><section class="card">${sectionH('جدول اصفهان',`<div class="mini-seg"><button class="${rankMode==='trophy'?'on':''}" data-act="rankMode" data-k="trophy">کاپ</button><button class="${rankMode==='dp'?'on':''}" data-act="rankMode" data-k="dp">کشف</button></div>`,rankMode==='trophy'?'نمونهٔ نمایشی — بر اساس کاپ نبردها':'نمونهٔ نمایشی — فقط امتیاز کشف حضوری؛ پیروزی‌ها حساب نمی‌شوند')}
+ return `<div class="club-grid"><section class="card">${sectionH('جدول برترین‌ها',`<div class="mini-seg"><button class="${rankMode==='trophy'?'on':''}" data-act="rankMode" data-k="trophy">کاپ</button><button class="${rankMode==='dp'?'on':''}" data-act="rankMode" data-k="dp">کشف</button></div>`,rankMode==='trophy'?'نمونهٔ نمایشی — بر اساس کاپ نبردها':'نمونهٔ نمایشی — فقط امتیاز کشف حضوری؛ پیروزی‌ها حساب نمی‌شوند')}
  <ol class="board">${b.map((x,i)=>`<li class="${x.me?'me':''} ${i<3?'top'+(i+1):''}"><span class="rk">${fa(i+1)}</span><span class="av">${esc(x.n).slice(0,1)}</span><span class="bn"><b>${esc(x.n)}${x.me?' (تو)':''}</b><small>سطح ${fa(x.lv)}</small></span><strong>${rankMode==='trophy'?trophyIcon()+fa(x.tr):IC.hex+fa(x.dp)}</strong></li>`).join('')}</ol>
  <p class="muted">${icon('info')} بازیکنان این جدول نمونه‌اند؛ رتبه‌بندی آنلاین در نسخهٔ سروری فعال می‌شود.</p></section>
  <section class="card">${sectionH('دوستان','','نمونهٔ نمایشی — نبرد دوستانه کاپ کم و زیاد نمی‌کند')}${FRIENDS.map(f=>`<div class="friend"><span class="av ${f.on?'on':''}">${f.n.slice(0,1)}</span><div><b>${f.n}</b><small>سطح ${fa(f.lv)} — ${fa(f.tr)} کاپ — ${f.on?'آنلاین':'آفلاین'}</small></div><button class="btn ghost sm" data-act="friendly" data-n="${f.n}" data-lv="${f.lv}">${icon('swords')} نبرد</button></div>`).join('')}
@@ -1075,7 +1075,7 @@ function resInfo(k){const m={coins:['سکه',IC.coin,`برای ارتقای سا
 function qrPrint(sid){
  const p=PL[sid]||PLACES.find(x=>x.id===sid);if(!p)return;
  const url=menuUrl(sid);const w=window.open("","_blank");
- if(!w)return toast("اجازهٔ باز شدن پنجره را به مرورگر بدهید","warn");
+ if(!w)return toast("اجازهٔ باز شدن پنجره را به مرورگر بدهید.","warn");
  w.document.write(`<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><title>استند منوی دیجیتال ${esc(p.n)}</title><style>body{font-family:IsfahanSans,Tahoma,sans-serif;margin:0;background:#f8f9fa;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 16px;box-sizing:border-box}.nav-bar{width:100%;max-width:9.2cm;display:flex;justify-content:space-between;gap:10px;margin-bottom:16px}.nav-btn{background:#fff;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;color:#1e293b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(0,0,0,.04);transition:all .15s}.nav-btn:hover{background:#f1f5f9;border-color:#0e9c93;color:#0e9c93}.c{width:100%;max-width:9.2cm;border:2.5px solid #0e9c93;border-radius:24px;padding:32px 24px;text-align:center;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08);box-sizing:border-box}.c h1{margin:0 0 6px;font-size:24px;color:#1d2738}.c p{margin:0 0 20px;color:#5d6878;font-size:13.5px;line-height:1.6}.c svg{width:6.2cm;height:6.2cm;max-width:100%;margin:0 auto;display:block}.c b{display:block;margin-top:16px;color:#0e9c93;font-size:16px}.c small{display:block;margin-top:6px;color:#8c95a3;font-size:11px;direction:ltr;word-break:break-all}@media print{body{padding:0;background:#fff;display:block}.no-print{display:none !important}.c{box-shadow:none;border-color:#000;margin:0 auto;page-break-inside:avoid}}</style></head><body><div class="nav-bar no-print"><button class="nav-btn" onclick="if(window.opener&&!window.opener.closed){window.opener.focus();window.close();}else{location.href='${menuUrl(sid)}';}">← بازگشت به صفحه قبل</button><button class="nav-btn" onclick="if(window.opener&&!window.opener.closed){try{window.opener.focus();window.opener.location.hash='';if(window.opener.IsfahanApp)window.opener.IsfahanApp.go('home');}catch(e){}window.close();}else{location.href='${location.href.split("#")[0]}';}">بازگشت به خانه 🏠</button></div><div class="c"><h1>${esc(p.n)}</h1><p>برای مشاهده منو و ثبت سفارش، کد زیر را با دوربین گوشی اسکن کنید</p>${qrSvg(url)}<b>منوی دیجیتال اصفهان</b><small>${esc(url)}</small></div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
  w.document.close();
 }
@@ -1097,9 +1097,9 @@ function chooseMenuPlan(planId,sid){
  const p=MENU_PLANS.find(x=>x.id===planId);if(!p)return;
  const M=S.menuSubscription||={periods:[],invoices:[],version:'MENU-1.0'};
  M.invoices||=[];
- if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return toast('یک صورتحساب باز داری؛ ابتدا آن را پرداخت یا لغو کن.','warn');
+ if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return toast('یک صورتحساب باز دارید؛ ابتدا آن را پرداخت یا لغو کنید.','warn');
  const place=PL[sid]||PLACES.find(x=>x.id===sid);
- modal({title:`انتخاب اشتراک پلن ${p.name}`,body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between;align-items:center"><b>پلن ${esc(p.name)} — ۳۰ روزه</b><span class="pill">${fa(p.price)} تومان</span></div><p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">شروع حضور دیجیتال برای ${esc(place?.n||'کسب‌وکار')} — بدون تمدید خودکار و بدون جریمه انصراف.</p></div><p>با تأیید شما، صورتحساب اشتراک ۳۰ روزه در سیستم ثبت می‌شود و می‌توانید بلافاصله آن را به‌صورت آزمایشی پرداخت و فعال نمایید.</p><p class="muted" style="font-size:.84rem">${icon('info')} این نسخه محیط آزمایشی است؛ صورتحساب برای تست صادر می‌شود و کسر وجه بانکی واقعی صورت نمی‌گیرد.</p>`,actions:[{t:'ثبت صورتحساب منو',cls:'gold',close:1,fn:()=>{if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return;const inv={id:'INV-M'+Math.floor(100000+Math.random()*900000),sid,title:`اشتراک ۳۰ روزه منوی دیجیتال — پلن ${p.name}`,plan:p.id,amount:p.price,days:30,paid:false,created:now()};M.invoices.push(inv);save();toast('صورتحساب منو صادر شد؛ آماده پرداخت آزمایشی.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
+ modal({title:`انتخاب اشتراک پلن ${p.name}`,body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between;align-items:center"><b>پلن ${esc(p.name)} — ۳۰ روزه</b><span class="pill">${fa(p.price)} تومان</span></div><p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">شروع حضور دیجیتال برای ${esc(place?.n||'کسب‌وکار')} — بدون تمدید خودکار و بدون جریمه انصراف.</p></div><p>با تایید شما، صورتحساب اشتراک ۳۰ روزه در سیستم ثبت می‌شود و می‌توانید بلافاصله آن را به‌صورت آزمایشی پرداخت و فعال کنید.</p><p class="muted" style="font-size:.84rem">${icon('info')} این نسخه محیط آزمایشی است؛ صورتحساب برای تست صادر می‌شود و کسر وجه بانکی واقعی انجام نمی‌شود.</p>`,actions:[{t:'ثبت صورتحساب منو',cls:'gold',close:1,fn:()=>{if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return;const inv={id:'INV-M'+Math.floor(100000+Math.random()*900000),sid,title:`اشتراک ۳۰ روزه منوی دیجیتال — پلن ${p.name}`,plan:p.id,amount:p.price,days:30,paid:false,created:now()};M.invoices.push(inv);save();toast('صورتحساب منو صادر شد؛ آماده پرداخت آزمایشی.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
 }
 function payMenuInvoice(invoiceId){
  const M=S.menuSubscription||={periods:[],invoices:[],version:'MENU-1.0'};
@@ -1125,7 +1125,7 @@ function getProducts(sid){
 function toggleProductAvail(sid,pid){
  const prods=getProducts(sid),p=prods.find(x=>x.id===pid);if(!p)return;
  p.avail=p.avail===0?1:0;save();
- toast(p.avail?'محصول موجود شد.':'محصول به عنوان ناموجود علامت خورد.');
+ toast(p.avail?'محصول موجود شد.':'محصول ناموجود شد.');
  openMenuSubscriptionHub(sid,'products');
 }
 function updateProductPrice(sid,pid,newPrice){
@@ -1143,8 +1143,8 @@ function openProductEditor(sid,pid){
   </div>
   <div><label>نام محصول *</label><input type="text" id="prodTitle" value="${esc(existing?.title||'')}" required placeholder="مثال: دبل اسپرسو"></div>
   <div class="row" style="gap:10px"><div style="flex:1"><label>قیمت (تومان) *</label><input type="number" id="prodPrice" value="${existing?.price||''}" required placeholder="مثال: 65000"></div><div style="flex:1"><label>قیمت قبل (اختیاری)</label><input type="number" id="prodOldPrice" value="${existing?.old||''}" placeholder="برای تخفیف"></div></div>
-  <div><label>دسته‌بندی</label><input type="text" id="prodSec" list="secList" value="${esc(existing?.sec||(sections[0]||'اصلی'))}" placeholder="انتخاب یا تایپ دسته"><datalist id="secList">${sections.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
-  <div><label>توضیحات و ترکیبات</label><textarea id="prodDesc" rows="3" placeholder="توضیح طعم‌یاد، مواد اولیه یا جزئیات">${esc(existing?.desc||'')}</textarea></div>
+  <div><label>دسته منو</label><input type="text" id="prodSec" list="secList" value="${esc(existing?.sec||(sections[0]||'اصلی'))}" placeholder="انتخاب یا تایپ دسته"><datalist id="secList">${sections.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+  <div><label>توضیحات و ترکیبات</label><textarea id="prodDesc" rows="3" placeholder="توضیح طعم، مواد اولیه یا جزئیات">${esc(existing?.desc||'')}</textarea></div>
   <label class="check-line" style="margin-top:6px"><input type="checkbox" id="prodAvail" ${existing?(existing.avail!==0?'checked':''):'checked'}><span>محصول در حال حاضر موجود است</span></label>
  </form>`;
  const m=modal({title:existing?'ویرایش محصول':'افزودن محصول جدید',body:bodyHtml,actions:[{t:'ذخیره محصول',cls:'gold',close:1,fn:()=>{const form=$('#prodEditForm');if(!form)return;const title=$('#prodTitle',form)?.value?.trim();const price=parseInt($('#prodPrice',form)?.value||'0',10);const old=parseInt($('#prodOldPrice',form)?.value||'0',10);const sec=$('#prodSec',form)?.value?.trim()||'عمومی';const desc=$('#prodDesc',form)?.value?.trim()||'';const avail=$('#prodAvail',form)?.checked?1:0;if(!title)return toast('نام محصول الزامی است.','warn');if(price<=0)return toast('قیمت باید بیشتر از صفر باشد.','warn');if(existing){existing.title=title;existing.price=price;if(old>0)existing.old=old;else delete existing.old;existing.sec=sec;existing.desc=desc;existing.avail=avail;if(photoData)existing.img=photoData}else{prods.unshift({id:'p_'+sid+'_'+Date.now().toString(36),title,price,...(old>0?{old}:{}),sec,desc,avail,...(photoData?{img:photoData}:{})})}save();toast('اطلاعات محصول ذخیره شد.','ok');openMenuSubscriptionHub(sid,'products')}},...(existing?[{t:'حذف محصول',cls:'danger',close:1,fn:()=>{const idx=prods.findIndex(x=>x.id===pid);if(idx!==-1){prods.splice(idx,1);save();toast('محصول از منو حذف شد.');openMenuSubscriptionHub(sid,'products')}}}]:[]),{t:'انصراف',cls:'ghost',close:1}]});
@@ -1171,10 +1171,10 @@ function closeDigitalMenu(){
 function openDigitalMenu(sid){
  const place=PL[sid]||PLACES.find(x=>x.id===sid);if(!place)return;
  const cfg=getMenuConfig(sid),prods=getProducts(sid);
- const meta=STORE_META[sid]||{phone:'031-32214589',address:place.d,hours:'۹ صبح تا ۱۱ شب'};
+ const meta=STORE_META[sid]||{phone:'031-32214589',address:place.d,hours:'۹ تا ۲۳'};
  const storePhone=cfg.phone||meta.phone||'031-32214589';
  const storeAddress=cfg.address||meta.address||place.d;
- const storeHours=cfg.hours||meta.hours||'۹ صبح تا ۱۱ شب';
+ const storeHours=cfg.hours||meta.hours||'۹ تا ۲۳';
  const subState=getMenuSubState(sid);
  currentMenuSecFilter='all';currentMenuSearchText='';
  closeModal(true);
@@ -1211,15 +1211,15 @@ function openDigitalMenu(sid){
    <div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px;background:var(--surface);border-bottom:1px solid var(--line)">
     <div class="dm-search" style="margin:0">
      ${icon('compass')}
-     <input type="search" id="dmFsSearchInput" placeholder="جستجو در اقلام، طعم‌ها و ترکیبات منو..." value="">
+     <input type="search" id="dmFsSearchInput" placeholder="جستجو در محصولات، طعم‌ها و ترکیبات منو..." value="">
     </div>
     <div class="seg" id="dmFsSecSeg" style="overflow-x:auto;padding-bottom:2px">
-     ${sections.map(s=>`<button class="seg-b ${s==='all'?'on':''}" data-dm-sec="${esc(s)}">${s==='all'?'همه اقلام':esc(s)}</button>`).join('')}
+     ${sections.map(s=>`<button class="seg-b ${s==='all'?'on':''}" data-dm-sec="${esc(s)}">${s==='all'?'همه دسته‌ها':esc(s)}</button>`).join('')}
     </div>
    </div>
    <div id="dmFsItemsContainer"></div>
    <footer style="margin-top:auto;padding:24px 16px;text-align:center;border-top:1px solid var(--line);background:var(--surface2)">
-    <p class="muted" style="font-size:.85rem;margin:0 0 10px">${esc(place.n)} — ارائه شده در بستر شهر قابل بازی اصفهان</p>
+    <p class="muted" style="font-size:.85rem;margin:0 0 10px">${esc(place.n)} — ارائه‌شده در بستر شهر قابل بازی اصفهان</p>
     <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
      <button class="btn ghost sm" data-act="mQrPrint" data-sid="${sid}">${icon('printer')} چاپ استند QR</button>
      <button class="btn ghost sm" data-act="mQrDl" data-sid="${sid}">${icon('download')} دانلود کد QR</button>
@@ -1240,7 +1240,7 @@ function openDigitalMenu(sid){
   });
   const container=$('#dmFsItemsContainer',el);if(!container)return;
   if(filtered.length===0){
-   container.innerHTML=`<div class="empty-state" style="padding:48px 16px;text-align:center"><p class="muted">محصولی مطابق با جستجوی شما یافت نشد.</p></div>`;
+   container.innerHTML=`<div class="empty-state" style="padding:48px 16px;text-align:center"><p class="muted">محصولی با این جستجو پیدا نشد.</p></div>`;
    return;
   }
   container.innerHTML=`<div class="dm-catalog-grid">${filtered.map(item=>`<article class="card dm-item ${item.avail===0?'na':''}" data-dm-pid="${item.id}">
@@ -1284,7 +1284,7 @@ function openDigitalMenu(sid){
 }
 function openProductDetailModal(sid,pid){
  const prods=getProducts(sid),p=prods.find(x=>x.id===pid);const place=PL[sid]||PLACES.find(x=>x.id===sid);if(!p)return;
- modal({title:p.title,img:p.img||(place.img?(A[place.img]||place.img):A.p_bazaar),body:`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="pill">${esc(p.sec||'عمومی')}</span><div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">${p.old?`<span style="text-decoration:line-through;color:var(--faint);font-size:.9rem">${fa(p.old)}</span>`:''}<b style="font-size:1.3rem;color:var(--teal2)">${fa(p.price)} تومان</b></div></div><p style="line-height:1.8;font-size:.95rem">${esc(p.desc||'توضیحات تکمیلی برای این محصول ثبت نشده است.')}</p><div class="card" style="margin-top:14px;background:var(--surface2)"><div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:6px"><small class="muted">محل ارائه: ${esc(place?.n||'')}</small><span class="pill" style="font-size:.76rem">${p.avail!==0?'موجود جهت سفارش':'فعلاً ناموجود'}</span></div></div>`,actions:[{t:'بازگشت به منو',cls:'gold',close:1}]});
+ modal({title:p.title,img:p.img||(place.img?(A[place.img]||place.img):A.p_bazaar),body:`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="pill">${esc(p.sec||'عمومی')}</span><div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">${p.old?`<span style="text-decoration:line-through;color:var(--faint);font-size:.9rem">${fa(p.old)}</span>`:''}<b style="font-size:1.3rem;color:var(--teal2)">${fa(p.price)} تومان</b></div></div><p style="line-height:1.8;font-size:.95rem">${esc(p.desc||'توضیحی برای این محصول ثبت نشده.')}</p><div class="card" style="margin-top:14px;background:var(--surface2)"><div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:6px"><small class="muted">محل ارائه: ${esc(place?.n||'')}</small><span class="pill" style="font-size:.76rem">${p.avail!==0?'موجود برای سفارش':'فعلاً ناموجود'}</span></div></div>`,actions:[{t:'بازگشت به منو',cls:'gold',close:1}]});
 }
 function openAdminLaunchModal(sid='cafe1'){
  const place=PL[sid]||PLACES.find(x=>x.id===sid)||PLACES.find(x=>x.biz)||PLACES[0];
@@ -1295,11 +1295,11 @@ function openAdminLaunchModal(sid='cafe1'){
  const active=subState.active;
  const meta=STORE_META[curSid]||{};
  const cfg=getMenuConfig(curSid);
- const hours=cfg.hours||meta.hours||place.h||'۹:۰۰ الی ۲۳:۳۰';
+ const hours=cfg.hours||meta.hours||place.h||'۹ تا ۲۳:۳۰';
  modal({
   title:`مدیریت منوی ${esc(place.n)}`,
   img:place.img?(A[place.img]||place.img):A.p_bazaar,
-  body:`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="pill">${esc(catName)}</span><span class="pill" style="background:${active?'var(--teal-soft)':'var(--surface3)'};color:${active?'var(--teal2)':'var(--muted)'}">${active?'اشتراک فعال':'نیازمند فعال‌سازی'}</span></div><p style="line-height:1.8;font-size:.95rem">${esc(place.d||'پنل مدیریت منوی دیجیتال و تنظیمات اشتراک و کد QR.')}</p><div class="card" style="margin-top:14px;background:var(--surface2);display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">تعداد اقلام منو:</small><b>${fa(prods.length)} محصول</b></div><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">ساعات کاری:</small><span>${esc(hours)}</span></div><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">وضعیت اشتراک:</small><span>${active?`اعتبار تا ${new Date(active.end).toLocaleDateString('fa-IR')}`:'بدون اشتراک فعال'}</span></div></div>`,
+  body:`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="pill">${esc(catName)}</span><span class="pill" style="background:${active?'var(--teal-soft)':'var(--surface3)'};color:${active?'var(--teal2)':'var(--muted)'}">${active?'اشتراک فعال':'نیازمند فعال‌سازی'}</span></div><p style="line-height:1.8;font-size:.95rem">${esc(place.d||'پنل مدیریت منوی دیجیتال و تنظیمات اشتراک و کد QR.')}</p><div class="card" style="margin-top:14px;background:var(--surface2);display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">تعداد محصولات منو:</small><b>${fa(prods.length)} محصول</b></div><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">ساعات کاری:</small><span>${esc(hours)}</span></div><div class="row" style="justify-content:space-between;align-items:center"><small class="muted">وضعیت اشتراک:</small><span>${active?`اعتبار تا ${new Date(active.end).toLocaleDateString('fa-IR')}`:'بدون اشتراک فعال'}</span></div></div>`,
   actions:[
    active
      ? {t:'ورود به پنل مدیریت',cls:'gold',close:1,fn:()=>openEmbeddedAdminPanel(curSid)}
@@ -1347,7 +1347,7 @@ function renderMenu(){
      </div>
      <p style="margin:0;font-size:.84rem;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.d)}</p>
      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px">
-      <span>${icon('list')} ${fa(prods.length)} قلم کالا</span>
+      <span>${icon('list')} ${fa(prods.length)} محصول</span>
       <span>${icon('walk')} ${fmtDist(dist(p))}</span>
      </div>
      <div class="row" style="gap:8px;margin-top:2px">
@@ -1373,8 +1373,8 @@ function openMenuSubscriptionHub(sid='cafe1',tab='plan'){
    return `<div class="m9-status-box">
     <div class="m9-status-ic">${icon('store')}</div>
     <div class="m9-status-body">
-     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3>${curPlan?`پلن ${esc(curPlan.name)}`:'هنوز اشتراک فعالی نداری'}</h3><span class="m9-state ${active?'active':''}">${active?'فعال در نمونه':'فعال نشده'}</span></div>
-     <p>${active?`اعتبار دورهٔ فعلی تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b>؛ بدون تمدید خودکار.`:'یک اشتراک ۳۰ روزه انتخاب کن تا منوی دیجیتال و لینک اختصاصی فوراً فعال شوند.'}</p>
+     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3>${curPlan?`پلن ${esc(curPlan.name)}`:'هنوز اشتراک فعالی ندارید'}</h3><span class="m9-state ${active?'active':''}">${active?'فعال (نمونه)':'فعال نشده'}</span></div>
+     <p>${active?`اعتبار دوره فعلی تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b>؛ بدون تمدید خودکار.`:'یک اشتراک ۳۰ روزه انتخاب کنید تا منوی دیجیتال و لینک اختصاصی فورا فعال شود.'}</p>
      ${upcoming.length?`<div style="margin-top:8px;font-size:.82rem;color:var(--teal2)">${icon('check')} دورهٔ بعدی در صف: پلن ${MENU_PLANS.find(x=>x.id===upcoming[0].plan)?.name||upcoming[0].plan} از ${new Date(upcoming[0].start).toLocaleDateString('fa-IR')} تا ${new Date(upcoming[0].end).toLocaleDateString('fa-IR')}</div>`:''}
     </div>
    </div>
@@ -1389,9 +1389,9 @@ function openMenuSubscriptionHub(sid='cafe1',tab='plan'){
    <p class="note" style="margin-top:16px">${icon('info')} این نسخه محیط شبیه‌ساز است؛ برای تست قابلیت‌های تجاری، می‌توانید بدون کسر هزینهٔ واقعی، اشتراک را ثبت و فعال کنید.</p>`;
   }
   if(tab==='products'){
-   return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div><b>محصولات و اقلام منو (${fa(prods.length)} قلم)</b><small class="muted" style="display:block">تغییر سریع قیمت و وضعیت موجودی، یا ویرایش کامل هر آیتم</small></div><button class="btn gold sm" data-act="mAddProd" data-sid="${curSid}">${icon('plus')} افزودن محصول جدید</button></div>
+   return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div><b>محصولات منو (${fa(prods.length)} محصول)</b><small class="muted" style="display:block">تغییر سریع قیمت و وضعیت موجودی، یا ویرایش کامل هر محصول</small></div><button class="btn gold sm" data-act="mAddProd" data-sid="${curSid}">${icon('plus')} افزودن محصول جدید</button></div>
    <div style="overflow-x:auto;background:var(--surface2);border:1px solid var(--line);border-radius:14px">
-    <table class="prod-table"><thead><tr><th>تصویر</th><th>نام و مشخصات</th><th>دسته‌بندی</th><th>قیمت (تومان)</th><th>موجودی</th><th>عملیات</th></tr></thead><tbody>${prods.map(item=>`<tr class="${item.avail===0?'na':''}"><td><div class="prod-th"><img ${imgAttrs(item.img||(p.img?(A[p.img]||p.img):A.p_bazaar),{cssWidth:64})} alt=""></div></td><td><b>${esc(item.title)}</b><small style="display:block;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.desc||'')}</small></td><td><span class="pill" style="font-size:.76rem">${esc(item.sec||'عمومی')}</span></td><td><input class="price-in" type="text" value="${fa(item.price)}" data-sid="${curSid}" data-pid="${item.id}" title="قیمت جدید را وارد کرده و Enter یا کلیک بیرون بزنید"></td><td><label class="check-line" style="margin:0;font-size:.82rem"><input type="checkbox" ${item.avail!==0?'checked':''} data-act="mQuickAvail" data-sid="${curSid}" data-pid="${item.id}"><span>${item.avail!==0?'موجود':'ناموجود'}</span></label></td><td><button class="btn ghost sm" data-act="mEditProd" data-sid="${curSid}" data-pid="${item.id}" title="ویرایش کامل">${icon('edit')}</button></td></tr>`).join('')}</tbody></table>
+    <table class="prod-table"><thead><tr><th>تصویر</th><th>نام و مشخصات</th><th>دسته منو</th><th>قیمت (تومان)</th><th>موجودی</th><th>عملیات</th></tr></thead><tbody>${prods.map(item=>`<tr class="${item.avail===0?'na':''}"><td><div class="prod-th"><img ${imgAttrs(item.img||(p.img?(A[p.img]||p.img):A.p_bazaar),{cssWidth:64})} alt=""></div></td><td><b>${esc(item.title)}</b><small style="display:block;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.desc||'')}</small></td><td><span class="pill" style="font-size:.76rem">${esc(item.sec||'عمومی')}</span></td><td><input class="price-in" type="text" value="${fa(item.price)}" data-sid="${curSid}" data-pid="${item.id}" title="قیمت جدید را وارد کرده و Enter یا کلیک بیرون بزنید"></td><td><label class="check-line" style="margin:0;font-size:.82rem"><input type="checkbox" ${item.avail!==0?'checked':''} data-act="mQuickAvail" data-sid="${curSid}" data-pid="${item.id}"><span>${item.avail!==0?'موجود':'ناموجود'}</span></label></td><td><button class="btn ghost sm" data-act="mEditProd" data-sid="${curSid}" data-pid="${item.id}" title="ویرایش کامل">${icon('edit')}</button></td></tr>`).join('')}</tbody></table>
    </div>`;
   }
   if(tab==='theme'){
@@ -1429,7 +1429,7 @@ function openMenuSubscriptionHub(sid='cafe1',tab='plan'){
       <div class="qr-stage">${qrSvg(url,cfg.acc||'#14202B')}</div>
       <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px">
        <div class="link-box"><code>${esc(url)}</code><button class="btn ghost sm" data-act="mCopyLink" data-url="${esc(url)}">${icon('copy')} کپی</button></div>
-       <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-act="mQrDl" data-sid="${curSid}">${icon('download')} دانلود PNG</button><button class="btn ghost sm grow" data-act="mQrPrint" data-sid="${curSid}">${icon('printer')} چاپ کارت</button></div>
+       <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-act="mQrDl" data-sid="${curSid}">${icon('download')} دانلود PNG</button><button class="btn ghost sm grow" data-act="mQrPrint" data-sid="${curSid}">${icon('printer')} چاپ استند QR</button></div>
        <button class="btn gold sm wide" data-act="viewMenu" data-id="${curSid}">${icon('book')} پیش‌نمایش تمام‌صفحه منو</button>
       </div>
      </div>
@@ -1449,7 +1449,7 @@ function openMenuSubscriptionHub(sid='cafe1',tab='plan'){
  };
  const bodyHtml=`<div class="menu-hub">
   <div class="m-store-select"><label for="hubStoreSel" style="font-size:.88rem;color:var(--muted);white-space:nowrap">${icon('store')} کسب‌وکار همکار:</label><select id="hubStoreSel">${bizPlaces.map(b=>`<option value="${b.id}" ${b.id===curSid?'selected':''}>${b.n} (${CATS[b.cat].n})</option>`).join('')}</select><button class="btn ghost sm" data-act="viewMenu" data-id="${curSid}">${icon('book')} مشاهده منو</button><button class="btn ghost sm" data-act="manageMenu" data-id="${curSid}">${icon('settings')} پنل همکاران</button></div>
-  <div class="seg" id="hubTabSeg"><button class="seg-b ${tab==='plan'?'on':''}" data-hub-tab="plan">${icon('gift')} اشتراک منو</button><button class="seg-b ${tab==='products'?'on':''}" data-hub-tab="products">${icon('list')} محصولات و قیمت‌ها</button><button class="seg-b ${tab==='theme'?'on':''}" data-hub-tab="theme">${icon('sparkle')} قالب</button><button class="seg-b ${tab==='qr'?'on':''}" data-hub-tab="qr">${icon('qr')} QR اختصاصی</button></div>
+  <div class="seg" id="hubTabSeg"><button class="seg-b ${tab==='plan'?'on':''}" data-hub-tab="plan">${icon('gift')} اشتراک منو</button><button class="seg-b ${tab==='products'?'on':''}" data-hub-tab="products">${icon('list')} محصولات و قیمت‌ها</button><button class="seg-b ${tab==='theme'?'on':''}" data-hub-tab="theme">${icon('sparkle')} قالب</button><button class="seg-b ${tab==='qr'?'on':''}" data-hub-tab="qr">${icon('qr')} کد QR اختصاصی</button></div>
   <div id="hubContentArea">${renderTabContent()}</div>
  </div>`;
  const m=modal({title:`پنل مدیریت منوی دیجیتال — ${p.n}`,body:bodyHtml,cls:'menu-sheet',wide:true,actions:[{t:'بستن پنل',cls:'ghost',close:1}]});
@@ -1495,7 +1495,7 @@ async function startBattle(mode, o = {}) {
   } catch (err) {
     combatEnginePromise = null;
     console.error('Combat load failed', err);
-    toast('بارگذاری بخش نبرد انجام نشد؛ اتصال را بررسی و دوباره تلاش کن.', 'warn');
+    toast('بارگذاری بخش نبرد انجام نشد؛ اتصال را بررسی کن و دوباره تلاش کن.', 'warn');
   } finally {
     combatStarting = false;
   }

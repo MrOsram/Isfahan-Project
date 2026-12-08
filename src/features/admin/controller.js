@@ -21,7 +21,7 @@ export function updateAdminOverlayStoreInfo(sid) {
   if (titleEl) titleEl.textContent = "مدیریت منوی " + (p ? p.n : "دیجیتال");
   if (subEl) subEl.textContent = p ? (CATS[p.cat]?.n || "پنل همکاران") : "پنل اختصاصی همکاران";
   const standaloneBtn = q("#adminStandaloneBtn");
-  if (standaloneBtn) standaloneBtn.title = "باز کردن پنل مدیریت " + (p ? p.n : "") + " در صفحهٔ مستقل";
+  if (standaloneBtn) standaloneBtn.title = "باز کردن پنل مدیریت " + (p ? p.n : "") + " در صفحه مستقل";
 }
 
 export function openEmbeddedAdminPanel(sid = "cafe1") {
@@ -53,8 +53,8 @@ export function openEmbeddedAdminPanel(sid = "cafe1") {
           </div>
         </div>
         <div class="admin-overlay-actions">
-          <button class="btn ghost sm admin-standalone-btn" id="adminStandaloneBtn" type="button" title="باز کردن پنل مدیریت در صفحهٔ مستقل">
-            ${icon("share")} <span class="btn-lbl">صفحهٔ مستقل</span>
+          <button class="btn ghost sm admin-standalone-btn" id="adminStandaloneBtn" type="button" title="باز کردن پنل مدیریت در صفحه مستقل">
+            ${icon("share")} <span class="btn-lbl">صفحه مستقل</span>
           </button>
           <button class="btn ghost sm admin-close-btn" id="adminCloseOverlayBtn" type="button" aria-label="بستن پنل مدیریت">
             ${icon("close")} <span class="btn-lbl">بازگشت به بازی</span>
