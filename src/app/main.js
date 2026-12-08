@@ -682,11 +682,11 @@ function genClubToken(sid='global'){
  const C=S.customerClub;const day=new Date().toLocaleDateString('en-CA');
  if((C.tokens||[]).some(t=>t.customer===C.customer&&t.day===day&&t.state==='confirmed'))return toast('خرید پاداش‌دار امروزت قبلاً ثبت شده است.','warn');
  let t=(C.tokens||[]).find(t=>t.customer===C.customer&&t.state==='issued'&&t.expires>now());
- if(t){toast('کد خریدت هنوز اعتبار داره.','ok');return rerender();}
+ if(t){toast('کد قبلی‌ات هنوز معتبره؛ همون رو به صندوقدار نشون بده.','ok');return rerender();}
  const bytes=new Uint8Array(4);crypto.getRandomValues(bytes);
  const code='JL'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
  const token={id:'POS-'+Math.random().toString(36).slice(2,10),code,sid,customer:C.customer,day,issuedAt:now(),expires:now()+5*60000,state:'issued'};
- C.tokens=(Array.isArray(C.tokens)?C.tokens:[]);C.tokens.push(token);save();toast('کد یک‌بارمصرف خرید حضوری (۵ دقیقه اعتبار) صادر شد.','ok');rerender();
+ C.tokens=(Array.isArray(C.tokens)?C.tokens:[]);C.tokens.push(token);save();toast('کد خرید آماده است؛ تا ۵ دقیقه می‌تونی برای ثبت خرید نشونش بدی.','ok');rerender();
 }
 function simConfirmClubToken(code,sid='global'){
  const C=S.customerClub;const token=(C.tokens||[]).find(x=>x.code===code);
@@ -757,7 +757,7 @@ function customerClubView(){
     <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
      <b style="font-size:1rem;color:var(--text)">کد خرید همگانی باشگاه مشتریان</b>
      <span class="pill" style="font-size:.7rem;padding:2px 8px">معتبر در همهٔ همکاران</span>
-     ${isReturning ? `<span class="pill" style="font-size:.7rem;padding:2px 8px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800">مشتری وفادار و بازگشتی</span>` : ''}
+     ${isReturning ? `<span class="pill" style="font-size:.7rem;padding:2px 8px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800">مشتری بازگشتی</span>` : ''}
     </div>
     <p class="muted" style="font-size:.82rem;margin:0 0 14px;line-height:1.5">
      برای ثبت خرید حضوری، فاکتور لازم نیست؛ کدت رو به صندوقدار نشون بده تا خرید رو تأیید کنه.
@@ -798,7 +798,7 @@ function customerClubView(){
   </section>
 
   <section class="card">
-   ${sectionH('با سکه‌های بازی تخفیف بگیر', '', 'برای کوپن ۲۵٪، خرید حضوری ثبت‌شده داشته باش، یک بازی انجام بده یا مکانی رو کشف کن و دست‌کم ۶۰۰ سکه داشته باش.')}
+   ${sectionH('با سکه‌های بازی کوپن نمایشی بگیر', '', 'برای کوپن ۲۵٪، خرید حضوری ثبت‌شده داشته باش، یک بازی انجام بده یا مکانی رو کشف کن و دست‌کم ۶۰۰ سکه داشته باش.')}
    <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:14px">
     <div style="display:flex;flex-direction:column;gap:8px;font-size:.84rem">
      <div style="display:flex;align-items:center;gap:8px;color:${hasPurchase?'var(--teal2)':'var(--muted)'}">
@@ -816,9 +816,9 @@ function customerClubView(){
     </div>
    </div>
    <button class="btn gold grow" data-act="redeemClubCoupon" style="width:100%;height:46px;justify-content:center" ${canRedeem?'':'disabled'}>
-    ${icon('gift')} گرفتن کوپن ۲۵٪ (۶۰۰ سکه)
+    ${icon('gift')} دریافت کوپن نمایشی ۲۵٪ (۶۰۰ سکه)
    </button>
-   <p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">این کوپن‌ها در نسخهٔ نمایشی‌اند و برای خرید واقعی قابل استفاده نیستند.</p>
+   <p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">این کدها فقط نمایشی‌اند و در خرید واقعی اعتبار ندارند.</p>
    ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">هر سه شرط رو کامل کن تا کوپن بگیری.</p>` : ''}
   </section>
 
@@ -1059,8 +1059,8 @@ function renderMe(){const el=$('#scr-me');const L=lvlInfo();const st=S.combat;
 const toggle=(k,t,ic='')=>`<label class="tgl"><span>${ic}${t}</span><input type="checkbox" data-set="${k}" ${S[k]?'checked':''}><i></i></label>`;
 function editProfile(){const pick=new Set(S.interests);const ov=modal({title:'ویرایش پروفایل',body:`<label class="field"><span>نام کاشف</span><input id="pfName" maxlength="20" value="${esc(S.name)}"></label><span class="field-l">علاقه‌ها</span><div class="chips">${INTERESTS.map(i=>`<button class="chip ${pick.has(i.k)?'on':''}" data-int="${i.k}" aria-pressed="${pick.has(i.k)}" style="--c:${CATS[i.k].c}"><b class="chip-art">${intArt(i.k)}</b>${i.n}</button>`).join('')}</div>`,actions:[{t:'ذخیره',cls:'gold',fn:()=>{S.name=$('#pfName').value.trim().slice(0,20);S.interests=[...pick];closeModal();save();renderHUD();rerender()}}]});
  $('.chips',ov).addEventListener('click',e=>{const c=e.target.closest('[data-int]');if(!c)return;const k=c.dataset.int;pick.has(k)?pick.delete(k):pick.add(k);c.classList.toggle('on');c.setAttribute('aria-pressed',pick.has(k))})}
-function postForm(pre){const opts=Object.keys(S.visits).filter(id=>PL[id]);if(!opts.length)return modal({title:'ثبت تجربه',body:`<p>برای ثبت تجربه، اول باید در یک مکان ثبت حضور کرده باشی. این‌طوری مطمئن می‌شیم هر تجربه به بازدید واقعی مربوطه.</p>`,actions:[{t:'رفتن به نقشه',cls:'gold',close:1,fn:()=>go('city','map')}]});
- let img=null;const ov=modal({title:'ثبت تجربه',body:`<label class="field"><span>مکان</span><select id="poPl">${opts.map(id=>`<option value="${id}" ${id===pre?'selected':''}>${PL[id].n}</option>`).join('')}</select></label><label class="field"><span>تجربه‌ات در چند خط</span><textarea id="poT" maxlength="220" rows="3" placeholder="مثلاً: بهترین زمان بازدید، نکته‌ای برای دیگران…"></textarea></label><label class="file-in"><input type="file" id="poF" accept="image/*"><span>${icon('camera')} افزودن عکس (اختیاری)</span><img id="poPrev" alt="" hidden></label><p class="muted">${icon('shield')} محتوا پیش از انتشار عمومی بررسی می‌شود. اطلاعات شخصی دیگران و چهرهٔ افراد را منتشر نکن.</p>`,actions:[{t:'ارسال برای بررسی',cls:'gold',fn:()=>{const t=$('#poT').value.trim();if(t.length<8)return toast('یکم بیشتر بنویس؛ تجربه‌ات باید دست‌کم ۸ حرف داشته باشه.','warn');S.posts.push({id:'p'+now(),pl:$('#poPl').value,t,img,ts:now(),st:'wait',rev:now()+20000});save();closeModal();sfx('up');toast('ارسال شد؛ در انتظار بررسی.','ok');rerender()}}]});
+function postForm(pre){const opts=Object.keys(S.visits).filter(id=>PL[id]);if(!opts.length)return modal({title:'ثبت تجربه',body:`<p>برای ثبت تجربه، اول در یکی از مکان‌ها حضورت رو ثبت کن. بعد می‌تونی تجربه‌ات رو دربارهٔ همون‌جا بنویسی.</p>`,actions:[{t:'رفتن به نقشه',cls:'gold',close:1,fn:()=>go('city','map')}]});
+ let img=null;const ov=modal({title:'ثبت تجربه',body:`<label class="field"><span>مکان</span><select id="poPl">${opts.map(id=>`<option value="${id}" ${id===pre?'selected':''}>${PL[id].n}</option>`).join('')}</select></label><label class="field"><span>تجربه‌ات در چند خط</span><textarea id="poT" maxlength="220" rows="3" placeholder="مثلاً از زمان مناسب بازدید بگو یا نکته‌ای برای دیگران بنویس…"></textarea></label><label class="file-in"><input type="file" id="poF" accept="image/*"><span>${icon('camera')} افزودن عکس (اختیاری)</span><img id="poPrev" alt="" hidden></label><p class="muted">${icon('shield')} محتوا پیش از انتشار بررسی می‌شه. لطفاً اطلاعات شخصی یا تصویر چهرهٔ دیگران رو منتشر نکن.</p>`,actions:[{t:'ارسال برای بررسی',cls:'gold',fn:()=>{const t=$('#poT').value.trim();if(t.length<8)return toast('یکم بیشتر بنویس؛ تجربه‌ات باید دست‌کم ۸ حرف داشته باشه.','warn');S.posts.push({id:'p'+now(),pl:$('#poPl').value,t,img,ts:now(),st:'wait',rev:now()+20000});save();closeModal();sfx('up');toast('ارسال شد؛ در انتظار بررسی.','ok');rerender()}}]});
  $('#poF',ov).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,520/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.72);const p=$('#poPrev',ov);p.src=img;p.hidden=false};im.src=r.result};r.readAsDataURL(f)})}
 function reviewPosts(){let ch=false;S.posts.forEach(p=>{if(p.st==='wait'&&p.rev<=now()){ch=true;p.st=/https?:|www\./i.test(p.t)?'rej':'ok';if(p.st==='ok'){grant({dp:5,xp:20},true);toast('تجربه‌ات دربارهٔ '+PL[p.pl].n+' منتشر شد — ۵ امتیاز کشف','ok')}else toast('تجربه‌ات منتشر نشد، چون لینک داشت. لینک‌ها رو حذف کن و دوباره بفرست.','warn')}});if(ch){save();checkBadges();if(TAB==='club')rerender()}}
 function exportSave(){const blob=new Blob([JSON.stringify({app:'isfahan-cityplay',v:10,at:new Date().toISOString(),state:S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='isfahan-cityplay-backup.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('فایل پشتیبان ساخته شد.','ok')}
