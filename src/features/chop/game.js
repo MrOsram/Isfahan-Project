@@ -38,14 +38,14 @@ const GameEngine = (() => {
     let decay = now - e.lastTick;
     if (e.lastTick < e.freezeUntil) decay = now <= e.freezeUntil ? 0 : now - e.freezeUntil;
     e.time -= decay; e.lastTick = now;
-    if (e.time <= 0 && e.playing) end('زمان تمام شد!');
+    if (e.time <= 0 && e.playing) end('زمانت تموم شد!');
   }
   function start(seed, elapsed) {
     e = { rng: seed >>> 0, score: 0, actions: 0, side: -1, combo: 1, time: 5200 - elapsed, maxTime: 6500, playing: true, gameOver: false,
       reason: '', message: '', segments: [], replay: [], lastInput: 0, lastHit: 0, lastTick: elapsed, doubleUntil: 0, freezeUntil: 0, furyUntil: 0, messageUntil: 0 };
     for (let i = 0; i < 12; i++) e.segments.push(fresh());
     e.segments[0].branch = 0; e.segments[1].branch = 0;
-    if (e.time <= 0) end('زمان تمام شد!');
+    if (e.time <= 0) end('زمانت تموم شد!');
     return snapshot();
   }
   function hit(side, now, automated) {
