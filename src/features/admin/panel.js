@@ -204,7 +204,7 @@ function renderTab(tab = currentTab){
   b.classList.toggle('locked', isLocked);
   b.setAttribute('aria-disabled', isLocked ? 'true' : 'false');
   b.setAttribute('role', 'tab');
-  b.title = isLocked ? 'برای استفاده از این بخش، ابتدا اشتراک منوی دیجیتال را فعال کن.' : '';
+  b.title = isLocked ? 'برای استفاده از این بخش، ابتدا اشتراک منوی دیجیتال را فعال کنید.' : '';
  });
 
  if(!active && tab !== 'plan'){
@@ -376,7 +376,7 @@ function choosePlan(planId){
     این اشتراک برای منوی دیجیتال و کد QR فروشگاه <b>${esc(store.name)}</b> صادر می‌شود. تمدید خودکار اجباری ندارد و در صورت داشتن دوره فعال، دوره جدید به صف اضافه می‌شود.
    </p>
    <div style="background:var(--surface2);padding:10px 14px;border-radius:12px;border:1px solid var(--line);font-size:.82rem;color:var(--muted)">
-    ℹ️ این یک نسخه شبیه‌سازی محلی است؛ پس از صدور صورتحساب می‌توانید پرداخت آزمایشی را انجام دهید تا منو بلافاصله فعال شود.
+    ℹ️ این فرایند در نسخهٔ نمایشی شبیه‌سازی می‌شود و تراکنش واقعی انجام نمی‌شود. پس از صدور صورتحساب، پرداخت آزمایشی را تأیید کنید تا اشتراک منو فعال شود.
    </div>
   `,
   actions: [
@@ -706,7 +706,7 @@ function renderProductsTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">محصولات منو (${fa(prods.length)} محصول)</h2>
-     <p class="card-subtitle">قیمت‌ها را تغییر دهید، موجودی را به‌روز کنید و محصولات را مرتب یا ویرایش کنید.</p>
+     <p class="card-subtitle">قیمت و موجودی را به‌روز کنید؛ محصولات را هم مرتب یا ویرایش کنید.</p>
     </div>
     <div style="display:flex;gap:8px">
      <button class="btn ghost" id="manageCatsBtn">
@@ -1078,7 +1078,7 @@ function renderThemeTab(container){
         <i style="background:#374151;width:40%"></i>
        </div>
        <b>تیره</b>
-       <small class="muted" style="display:block;font-size:.76rem">شیک و تاریک</small>
+       <small class="muted" style="display:block;font-size:.76rem">تیره و چشم‌نواز</small>
       </div>
      </div>
 
@@ -1107,7 +1107,7 @@ function renderThemeTab(container){
        <input type="text" class="form-control" id="cfgHours" value="${esc(cfg.hours || store.hours)}">
       </div>
       <div class="form-group">
-       <label for="cfgAddress">آدرس و نشانی دقیق</label>
+       <label for="cfgAddress">نشانی دقیق</label>
        <input type="text" class="form-control" id="cfgAddress" value="${esc(cfg.address || store.address)}">
       </div>
       <button type="button" class="btn teal sm" id="saveStoreInfoBtn">ذخیره اطلاعات تماس</button>

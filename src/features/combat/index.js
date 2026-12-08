@@ -96,7 +96,7 @@ class CombatSession {
     };
     this.raf = requestAnimationFrame(loop);
     this.canvas.focus({preventScroll:true});
-    this.notify(arena ? "کارتت رو انتخاب کن و بعد برای استقرار، جایی از نیمهٔ خودت رو لمس کن." : "نیروت رو انتخاب کن و بعد نقطه‌ای از نوار سبز بیرون دیوارها رو لمس کن.", 3600);
+    this.notify(arena ? "کارتت رو انتخاب کن و بعد برای استقرار، جایی از نیمهٔ زمین خودت رو لمس کن." : "نیروت رو انتخاب کن و بعد نقطه‌ای از نوار سبز بیرون دیوارها رو لمس کن.", 3600);
   }
   mul(team, k) {
     if (team === 1) return 1 + 0.1 * (this.foeLvl - 1);
@@ -431,7 +431,7 @@ class CombatSession {
     ) {
       this.overtime = true;
       this.limit += 60;
-      this.notify("مرگ ناگهانی! هرکس زودتر یک تاج بگیره، برنده می‌شه.", 3000);
+      this.notify("مرگ ناگهانی! هر کس زودتر یک تاج بگیره، برنده می‌شه.", 3000);
       return;
     }
     this.finish("time");
