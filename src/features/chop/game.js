@@ -188,7 +188,7 @@ function exitGameMode() {
 }
 tg?.BackButton?.onClick(async () => {
   if (!state?.playing) return;
-  if (await ask('می‌خوای بازی رو رها کنی؟ اگه خارج بشی، این فرصت رو از دست می‌دی.') && state?.playing) finish('بازی متوقف شد');
+  if (await ask('می‌خوای این دور رو تموم کنی؟ نتیجه و جایزه بر اساس امتیازی که تا الان گرفتی حساب می‌شه.') && state?.playing) finish('بازی متوقف شد');
 });
 
 function tone(freq = 220, duration = .05, type = 'sine', volume = .035) {
