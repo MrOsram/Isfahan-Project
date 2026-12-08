@@ -54,7 +54,7 @@ function grant(r,quiet){const out={};
  save();renderHUD();if(!quiet&&(out.coins||out.gems||out.xp||out.dp))toast(rewardText(out),'ok');if(out.lost>0)toast('خزانه پر است؛ '+fa(out.lost)+' سکه جا نشد. خزانه را ارتقا بده.','warn');checkBadges();return out}
 function rewardText(o){return[o.coins?'+'+fa(o.coins)+' سکه':'',o.gems?'+'+fa(o.gems)+' فیروزه':'',o.dp?'+'+fa(o.dp)+' امتیاز کشف':'',o.xp?'+'+fa(o.xp)+' تجربه':''].filter(Boolean).join(' — ')}
 function rewardChips(o){return `<div class="chips-reward">${o.coins?`<span class="rw">${IC.coin}<b>${fa(o.coins)}</b><small>سکه</small></span>`:''}${o.gems?`<span class="rw">${IC.gem}<b>${fa(o.gems)}</b><small>فیروزه</small></span>`:''}${o.dp?`<span class="rw">${IC.hex}<b>${fa(o.dp)}</b><small>امتیاز کشف</small></span>`:''}${o.xp?`<span class="rw">${IC.xp}<b>${fa(o.xp)}</b><small>تجربه</small></span>`:''}</div>`}
-function levelUp(l){if(activeCombat||$('#layer .overlay'))return toast('به سطح '+fa(l)+' رسیدی — ۸ فیروزه هدیه گرفتی.','ok');sfx('up');modal({cls:'celebrate',body:`<div class="celebrate-badge"><span>${fa(l)}</span></div><h2>سطح ${fa(l)}!</h2><p>۸ فیروزه هدیه گرفتی.${PLACES.some(p=>p.lock===l)?' گنج‌های پنهان تازه‌ای روی نقشه پیدا شدند.':''}</p>`,actions:[{t:'عالی',cls:'gold',close:1}]})}
+function levelUp(l){if(activeCombat||$('#layer .overlay'))return toast('به سطح کاشف '+fa(l)+' رسیدی — ۸ فیروزه هدیه گرفتی.','ok');sfx('up');modal({cls:'celebrate',body:`<div class="celebrate-badge"><span>${fa(l)}</span></div><h2>سطح ${fa(l)}!</h2><p>۸ فیروزه هدیه گرفتی.${PLACES.some(p=>p.lock===l)?' گنج‌های پنهان تازه‌ای روی نقشه پیدا شدند.':''}</p>`,actions:[{t:'عالی',cls:'gold',close:1}]})}
 function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.ok()){S.badges.push(b.id);S.gems+=10;save();toast('نشان تازه: «'+b.t+'» — ۱۰ فیروزه','ok')}})}
 
 /* ---------- toasts, sheets, modals ---------- */
@@ -152,7 +152,7 @@ function updateDots(){const d={home:readyItems().length>0,city:questReady()>0,me
  const key=TABS.map(([k])=>d[k]?1:0).join('');if(key===_lastDotKey)return;_lastDotKey=key;
  TABS.forEach(([k])=>{const el=$(`.tab[data-tab="${k}"] .dot`);if(el)el.hidden=!d[k]})}
 
-const SEO_DESC={home:'اصفهان — شهر قابل بازی: کشف مکان‌های تاریخی، مأموریت‌های روزانه، صندوق‌های جایزه و نبرد در شهر اصفهان.',city:'نقشه تعاملی اصفهان: مکان‌های تاریخی، فرهنگی، کافه و رستوران، مسیر امروز و پیشنهادهای نزدیک تو.',battle:'نبرد، محاصره و بازی سریع چوب‌شکن در اصفهان قابل بازی: دسته نبرد، کارنامه و صندوق‌ها.',base:'پایگاه خودت را در اصفهان بساز و ارتقا بده: تالارها، برج‌ها و گنجینه.',club:'جامعه و باشگاه اصفهان: تجربه‌های کاربران، یاری‌رسانی و دوستان.',me:'پروفایل، تنظیمات، نشان‌ها و پیشرفت تو در اصفهان قابل بازی.',menu:'منوی دیجیتال کافه‌ها و رستوران‌های اصفهان: مشاهده آنلاین منو، قیمت‌های روز و ثبت سفارش اختصاصی همکاران منتخب شهر.',partner:'پنل و اشتراک همکاران: منوی دیجیتال، استند QR و مدیریت کسب‌وکار در اصفهان قابل بازی.'};
+const SEO_DESC={home:'اصفهان؛ شهری برای بازی و کشف. مکان‌های تاریخی را بشناس، مأموریت انجام بده، صندوق جایزه بگیر و وارد نبرد شو.',city:'نقشه تعاملی اصفهان را بگرد؛ مکان‌های تاریخی و فرهنگی، کافه‌ها و رستوران‌ها را پیدا کن و مسیر پیشنهادی امروزت را ببین.',battle:'در اصفهان وارد نبرد شو، پایگاه‌ها را محاصره کن یا چوب‌شکن بازی کن؛ کارت‌ها، نتیجه‌ها و صندوق‌هایت را هم ببین.',base:'پایگاه خودت را در اصفهان بساز و ارتقا بده: تالارها، برج‌ها و گنجینه.',club:'باشگاه بازیکنان اصفهان: تجربه‌های کاربران، رتبه‌بندی و دوستان.',me:'پروفایل، تنظیمات، نشان‌ها و پیشرفت تو در اصفهان قابل بازی.',menu:'منوی دیجیتال کافه‌ها و رستوران‌های اصفهان را ببین؛ از قیمت‌های روز باخبر شو و از کسب‌وکارهای همکار سفارش بده.',partner:'پنل و اشتراک همکاران: منوی دیجیتال، استند QR و مدیریت کسب‌وکار در اصفهان قابل بازی.'};
 function seoUpdate(tab){try{const d=SEO_DESC[tab]||SEO_DESC.home;const t=document.title;
  const set=(sel,attr,v)=>{const e=document.querySelector(sel);if(e)e.setAttribute(attr,v)};
  set('meta[name="description"]','content',d);set('meta[property="og:description"]','content',d);set('meta[name="twitter:description"]','content',d);
@@ -330,14 +330,14 @@ function renderHomeSubBox(){
  const heading=current?'پنل مدیریت کسب‌وکار':previous?'اشتراک کسب‌وکارت به پایان رسیده':'کسب‌وکارت را به اصفهان معرفی کن';
  const description=current?esc(current.place.n):previous?
   `با تمدید اشتراک «${esc(previous.place.n)}»، دوباره به پنل مدیریت دسترسی پیدا کن.`:
-  'با منوی دیجیتال، کد QR و باشگاه مشتریان، کسب‌وکارت را به کاشفان اصفهان معرفی کن.';
+  'با منوی دیجیتال، کد QR و باشگاه مشتریان، کسب‌وکارت را به بازیکنان اصفهان معرفی کن.';
  return `<section class="sub-section-home block card home-merchant home-merchant--${current?'active':previous?'expired':'offer'}" aria-labelledby="homeMerchantTitle"${Number.isFinite(refreshAt)?` data-refresh-at="${refreshAt}"`:''}>
   <div class="home-merchant-head">
    <span class="home-merchant-icon" aria-hidden="true">${icon('store')}</span>
    <div class="home-merchant-copy"><h2 id="homeMerchantTitle">${heading}</h2><p>${description}</p></div>
    <button type="button" class="btn gold" data-act="${current?'openAdmin':'partner'}" data-sid="${sid}">${current?'ورود به پنل مدیریت':previous?'تمدید اشتراک':'همکاری با ما'}</button>
   </div>
-  ${current?`<div class="home-merchant-validity"><b>اشتراک فعال${current.curPlan?' · '+esc(current.curPlan.name):''}</b>
+  ${current?`<div class="home-merchant-validity"><b>اشتراکت فعاله${current.curPlan?' · '+esc(current.curPlan.name):''}</b>
    <small data-sub-end="${current.active.end}">${homeSubRemaining(current.active.end,time)}</small></div>
   <div class="home-merchant-actions">
    <button type="button" class="btn ghost" data-act="viewMenu" data-id="${sid}">${icon('book')} مشاهده منو</button>
@@ -401,7 +401,7 @@ function localView(){const biz=PLACES.filter(p=>p.biz);return `<div class="wrap 
 function redeem(id){const o=OFFERS[id];if(!visitedToday(id))return toast('اول در همین مکان ثبت حضور کن.','warn');if(S.redeemed[id]===today())return;S.redeemed[id]=today();
  if(o.buff)S.buffs.push({k:o.buff.k,m:o.buff.m,end:now()+o.buff.h*3600000,l:o.buff.l});
  const got=o.grant?grant({coins:Math.round(o.grant.coins*bazaarMul())},true):{};save();sfx('coin');
- modal({title:'پیشنهاد فعال شد',body:`<p><b>${o.t}</b></p><p>${o.b}</p>${got.coins?rewardChips(got):''}<p class="muted">در نسخه نمایشی، کد تخفیف واقعی صادر نمی‌شه؛ در نسخه نهایی، فروشنده کد رو تایید می‌کنه.</p>`,actions:[{t:'باشه',cls:'gold',close:1}],onClose:rerender})}
+ modal({title:'پیشنهاد فعال شد',body:`<p><b>${o.t}</b></p><p>${o.b}</p>${got.coins?rewardChips(got):''}<p class="muted">در نسخهٔ نمایشی کد تخفیف واقعی صادر نمی‌شه؛ در نسخهٔ نهایی، فروشنده کد رو تأیید می‌کنه.</p>`,actions:[{t:'باشه',cls:'gold',close:1}],onClose:rerender})}
 
 /* ---------- map ---------- */
 function buildMap(body){body.innerHTML=`<div class="map-layout"><div class="map-wrap" id="mapWrap"><div class="map-stage" id="mapStage"><img class="map-img" ${imgAttrs(A.map,{cssWidth:768,sizes:'768px',eager:true})} alt="نقشهٔ مصور اصفهان" draggable="false"><svg class="map-route" id="mapRoute" viewBox="0 0 ${CITY.w} ${CITY.h}"></svg><svg class="map-plan" id="mapPlan" viewBox="0 0 ${CITY.w} ${CITY.h}"></svg><div id="pins"></div><div class="me-pin" id="meMarker" aria-label="موقعیت تو"><span><img ${imgAttrs(A.hero,{cssWidth:40,eager:true})} alt=""></span></div></div>
@@ -446,10 +446,10 @@ function selectPlace(id,center=true){selPlace=id;if(TAB!=='city'||SUB.city!=='ma
 function placeCard(){const c=$('#placeCard');if(!c)return;const p=PL[selPlace];drawPeek();if(!p){c.hidden=true;return}c.hidden=false;const d=dist(p),here=d<=18,first=!S.visits[p.id],today_=visitedToday(p.id),r=placeRewards(p),cat=CATS[p.cat];
  c.style.setProperty('--c',cat.c);const quizOpen=QUIZ[p.id]&&S.quiz[p.id]===undefined;
  c.innerHTML=`<span class="grab" aria-hidden="true"></span><button class="icon-btn pc-x" data-act="closePlace" aria-label="بستن">${icon('close')}</button><div class="pc-main">${placeThumb(p,'pc-img')}<div class="pc-txt">${catTag(p)}${p.biz?'<span class="partner">همکار</span>':''}<h3>${p.n}</h3><span class="pc-d ${today_?'ok':here?'here':''}">${today_?`${icon('check')} امروز ثبت شد`:here?`${icon('pin')} رسیده‌ای! ثبت حضور کن`:`${icon('walk')} ${fmtDist(d)} — حدود ${fa(walkMin(d))} دقیقه پیاده`}</span></div></div>
- ${today_?(quizOpen||OFFERS[p.id]?`<p class="pc-hint">${quizOpen?'یک پرسش کوتاه درباره این مکان منتظر توست.':'پیشنهاد همکار این مکان فعال است.'}</p>`:''):`<div class="pc-rw">${first?`<span class="first"><img ${imgAttrs(A.chest,{cssWidth:24,eager:true})} alt="">صندوق کشف</span>`:'<span class="again">بازدید دوباره</span>'}${rewardChips({xp:r.xp,coins:r.coins,dp:r.dp})}</div>`}
+ ${today_?(quizOpen||OFFERS[p.id]?`<p class="pc-hint">${quizOpen?'یک پرسش کوتاه دربارهٔ این مکان منتظرته.':'پیشنهاد همکار این مکان فعال است.'}</p>`:''):`<div class="pc-rw">${first?`<span class="first"><img ${imgAttrs(A.chest,{cssWidth:24,eager:true})} alt="">صندوق کشف</span>`:'<span class="again">بازدید دوباره</span>'}${rewardChips({xp:r.xp,coins:r.coins,dp:r.dp})}</div>`}
  <div class="pc-actions">${today_?`${quizOpen?`<button class="btn gold grow" data-act="quiz" data-id="${p.id}">${icon('book')} پرسش فرهنگی</button>`:''}${OFFERS[p.id]&&S.redeemed[p.id]!==today()?`<button class="btn gold grow" data-act="redeem" data-id="${p.id}">${icon('gift')} پیشنهاد همکار</button>`:''}<button class="btn ${quizOpen||OFFERS[p.id]?'ghost':'blue grow'}" data-act="post" data-id="${p.id}">${icon('camera')} ثبت تجربه</button>`:here?`<button class="btn gold grow" data-act="checkin" data-id="${p.id}">${icon('pin')} ثبت حضور</button>`:`<button class="btn gold grow" data-act="walk" data-id="${p.id}">${icon('nav')} برو اینجا</button>`}${p.biz?`<button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}" title="مشاهده منوی دیجیتال">${icon('book')}</button>`:''}<button class="btn ghost" data-act="placeInfo" data-id="${p.id}">${icon('info')} درباره</button></div>`}
 function placeInfo(id){const p=PL[id],cat=CATS[p.cat];const posts=[...S.posts.filter(x=>x.pl===id&&x.st==='ok'),...FEED.filter(f=>f.pl===id)];
- modal({title:p.n,wide:true,img:p.img?A[p.img]:'',body:`<p class="cat-line" style="--c:${cat.c}">${icon(cat.ic)} ${cat.n} — ${p.crowd>.7?'معمولا شلوغ':p.crowd<.35?'معمولا خلوت':'ازدحام متوسط'}</p><p>${p.d}</p><ul class="facts">${p.f.map(f=>`<li>${icon('sparkle')}${f}</li>`).join('')}</ul>${QUIZ[id]?`<div class="note">${icon('book')} این مکان یک پرسش فرهنگی دارد؛ بعد از ثبت حضور باز می‌شود.${S.quiz[id]!==undefined?' (پاسخ داده‌ای)':''}</div>`:''}${OFFERS[id]?`<div class="offer">${icon('gift')}<div><b>پیشنهاد همکار: ${OFFERS[id].t}</b><small>${OFFERS[id].b}</small></div></div>`:''}${p.biz?`<div class="card" style="margin-top:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>منوی دیجیتال ${p.n}</b><small class="muted" style="display:block">مشاهده محصولات، قیمت‌ها و تماس</small></div><button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}">${icon('book')} مشاهده منو</button></div>`:''}${posts.length?`<h4>تجربه کاشفان</h4>${posts.slice(0,3).map(x=>`<div class="mini-post">${x.img?`<img ${imgAttrs(x.img.startsWith('data:')?x.img:A[x.img],{cssWidth:64,eager:true})} alt="">`:''}<div><b>${esc(x.u||S.name||'تو')}</b><p>${esc(x.t)}</p></div></div>`).join('')}`:''}`,actions:[visitedToday(id)?{t:'ثبت تجربه',cls:'blue',close:1,fn:()=>postForm(id)}:{t:dist(p)<=18?'ثبت حضور':'برو اینجا',cls:'gold',close:1,fn:()=>{selectPlace(id);dist(p)<=18?checkIn(id):walkTo(id)}},{t:'بستن',cls:'ghost',close:1}]})}
+ modal({title:p.n,wide:true,img:p.img?A[p.img]:'',body:`<p class="cat-line" style="--c:${cat.c}">${icon(cat.ic)} ${cat.n} — ${p.crowd>.7?'معمولاً شلوغ':p.crowd<.35?'معمولاً خلوت':'ازدحام متوسط'}</p><p>${p.d}</p><ul class="facts">${p.f.map(f=>`<li>${icon('sparkle')}${f}</li>`).join('')}</ul>${QUIZ[id]?`<div class="note">${icon('book')} این مکان یک پرسش فرهنگی دارد؛ بعد از ثبت حضور باز می‌شود.${S.quiz[id]!==undefined?' (پاسخ داده‌ای)':''}</div>`:''}${OFFERS[id]?`<div class="offer">${icon('gift')}<div><b>پیشنهاد همکار: ${OFFERS[id].t}</b><small>${OFFERS[id].b}</small></div></div>`:''}${p.biz?`<div class="card" style="margin-top:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>منوی دیجیتال ${p.n}</b><small class="muted" style="display:block">مشاهده محصولات، قیمت‌ها و تماس</small></div><button class="btn ghost sm" data-act="viewMenu" data-id="${p.id}">${icon('book')} مشاهده منو</button></div>`:''}${posts.length?`<h4>تجربه کاشفان</h4>${posts.slice(0,3).map(x=>`<div class="mini-post">${x.img?`<img ${imgAttrs(x.img.startsWith('data:')?x.img:A[x.img],{cssWidth:64,eager:true})} alt="">`:''}<div><b>${esc(x.u||S.name||'تو')}</b><p>${esc(x.t)}</p></div></div>`).join('')}`:''}`,actions:[visitedToday(id)?{t:'ثبت تجربه',cls:'blue',close:1,fn:()=>postForm(id)}:{t:dist(p)<=18?'ثبت حضور':'برو اینجا',cls:'gold',close:1,fn:()=>{selectPlace(id);dist(p)<=18?checkIn(id):walkTo(id)}},{t:'بستن',cls:'ghost',close:1}]})}
 function walkTo(id){const p=PL[id];if(walking)return;const from={...S.me},d=dist(p);const dur=clamp(d/260,1.2,4.2)*1000;const ov=$('#walkOv');const t0=performance.now();
  const route=$('#mapRoute');route.innerHTML=`<line x1="${from.x}" y1="${from.y}" x2="${p.x}" y2="${p.y}"/>`;ov.hidden=false;
  walking={id,stop:false};drawPeek();let walked=0;
@@ -534,7 +534,7 @@ function renderBaseCore(){const el=$('#scr-base');const bd=S.base.build;
  <aside class="base-panel"><div class="bp-h"><h2>پایگاه سطح ${fa(bLvl('th'))}</h2><p>ساختمانی را لمس کن تا ببینی چه می‌کند و ارتقا بدهی.</p></div>${thHint()}
  ${best&&!bd?`<button class="suggest" data-act="building" data-id="${best.id}"><img ${imgAttrs(buildingArt(best.id),{cssWidth:56,eager:true})} alt=""><span><small>پیشنهاد ارتقا</small><b>${bName(best.id)} → سطح ${fa(bLvl(best.id)+1)}</b><em>${effectLine(best.id,bLvl(best.id)+1)}</em></span><i>${IC.coin}${fa(upCost(best.id))}</i></button>`:''}
  <div class="b-list">${BASE_LAYOUT.filter(b=>!['hero'].includes(b.t)).map(b=>{const c=canUpgrade(b.id),busy=bd&&bd.id===b.id;const st=busy?`<i class="st busy" data-timer="${bd.end}">${fmtDur((bd.end-now())/1000)}</i>`:b.t==='chest'?(dailyChestTaken()?'<i class="st">فردا</i>':'<i class="st ok">آماده</i>'):c.ok?`<i class="st up">${icon('up')} ارتقا</i>`:bLvl(b.id)>=BT[b.t].max?'<i class="st">حداکثر</i>':'';return `<button class="b-item ${busy?'busy':''} ${c.ok?'can':''}" data-act="building" data-id="${b.id}"><img ${imgAttrs(buildingArt(b.id),{cssWidth:56})} alt=""><span><b>${bName(b.id)}</b><small>${b.t==='chest'?'هر روز یک هدیهٔ رایگان':'سطح '+fa(bLvl(b.id))+' — '+effectLine(b.id,bLvl(b.id))}</small></span>${st}</button>`}).join('')}</div></aside></div>`}
-function thHint(){const l=bLvl('th');if(l>=BT.th.max)return'';const need=TH_DP[l+1];const ok=S.dp>=need;return `<div class="th-hint ${ok?'ok':''}">${IC.hex}<div><b>${ok?`تالار آمادهٔ ارتقا به سطح ${fa(l+1)} است`:`برای تالار سطح ${fa(l+1)}: ${fa(S.dp)} از ${fa(need)} امتیاز کشف`}</b>${progress(S.dp,need,'purple')}<small>امتیاز کشف فقط با ثبت حضور، پرسش فرهنگی و تجربهٔ تأییدشده به دست می‌آید.</small></div>${ok?'':`<button class="btn blue sm" data-act="go" data-to="city" data-sub="map">${icon('map')} کشف</button>`}</div>`}
+function thHint(){const l=bLvl('th');if(l>=BT.th.max)return'';const need=TH_DP[l+1];const ok=S.dp>=need;return `<div class="th-hint ${ok?'ok':''}">${IC.hex}<div><b>${ok?`تالار آمادهٔ ارتقا به سطح کاشف ${fa(l+1)} است`:`برای تالار سطح ${fa(l+1)}: ${fa(S.dp)} از ${fa(need)} امتیاز کشف`}</b>${progress(S.dp,need,'purple')}<small>امتیاز کشف فقط با ثبت حضور، پرسش فرهنگی و تجربهٔ تأییدشده به دست می‌آید.</small></div>${ok?'':`<button class="btn blue sm" data-act="go" data-to="city" data-sub="map">${icon('map')} کشف</button>`}</div>`}
 
 function buildingArt(id,level=bLvl(id)){const t=typeOf(id),set=BUILDING_ART[t];if(!set)return 'art:'+BT[t].img;const lv=clamp(Math.floor(Number(level)||1),1,set.max);return 'bld:'+t+':'+lv}
 function baseBuildingVisual(b){const T=BT[b.t],set=BUILDING_ART[b.t],baseW=T.s*TW*.86*T.w,bot=iso(b.gx+T.s,b.gy+T.s),ground=bot.y-T.s*3;
@@ -614,7 +614,7 @@ function buildingSheet(id){const t=typeOf(id),T=BT[t],l=bLvl(id),bd=S.base.build
  modal({title:T.n,body,actions:[...actions,{t:'بستن',cls:'ghost',close:1}]})}
 function upgrade(id){const c=canUpgrade(id);if(!c.ok){sfx('err');return toast(c.why,'warn')}S.coins-=upCost(id);S.base.build={id,start:now(),end:now()+upTime(id)*1000};save();sfx('up');renderHUD();rerender();toast('ساخت شروع شد: '+bName(id))}
 function speedUp(){const bd=S.base.build;if(!bd)return;const g=gemsFor((bd.end-now())/1000);if(S.gems<g){sfx('err');return toast('فیروزه کافی نیست.','warn')}S.gems-=g;bd.end=now();tick()}
-function finishBuild(){const bd=S.base.build;if(!bd||bd.end>now())return;const t=typeOf(bd.id);if(t==='camp'||t==='mine')collect(t,true);S.base.lv[bd.id]=bLvl(bd.id)+1;S.base.build=null;grant({xp:20+10*bLvl(bd.id)},true);save();sfx('win');toast(`${bName(bd.id)} به سطح ${fa(bLvl(bd.id))} رسید!`,'ok');checkBadges();rerender();renderHUD()}
+function finishBuild(){const bd=S.base.build;if(!bd||bd.end>now())return;const t=typeOf(bd.id);if(t==='camp'||t==='mine')collect(t,true);S.base.lv[bd.id]=bLvl(bd.id)+1;S.base.build=null;grant({xp:20+10*bLvl(bd.id)},true);save();sfx('win');toast(`${bName(bd.id)} به سطح کاشف ${fa(bLvl(bd.id))} رسید!`,'ok');checkBadges();rerender();renderHUD()}
 
 /* ---------- battle lobby, cards, progression hooks ---------- */
 let battleSub='play';
@@ -637,7 +637,7 @@ function renderBattle(){const el=$('#scr-battle');const L=league(),lg=LEAGUES[L]
  <p class="chop-rec">${icon('bolt')} رکورد چوب‌شکن: <b>${fa((S.chop&&S.chop.best)||0)}</b> — <b>${fa((S.chop&&S.chop.played)||0)}</b> بار بازی</p>
  ${st.history.length?`<div class="hist">${st.history.slice(0,6).map(r=>`<div class="h-row ${r.result}"><span class="h-res">${r.result==='win'?'برد':r.result==='draw'?'مساوی':'باخت'}</span><b>${r.mode==='arena'?'آوردگاه':'محاصره'} — ${esc(r.foe||'')}</b><small>${r.friendly?'دوستانه':(r.tr>=0?'+':'−')+fa(Math.abs(r.tr||0))+' کاپ'}</small></div>`).join('')}</div>`:'<p class="muted">هنوز نبردی نکرده‌ای. اولین نبرد آسان است!</p>'}</section>
  </div>`}
-function howPlay(){modal({title:'راهنمای بازی',body:`<div class="how"><h3>${icon('swords')} آوردگاه</h3><ul><li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه‌ای دارد.</li><li>کارت را انتخاب کن و نیمه پایین میدان را لمس کن. طلسم‌ها همه‌جا کار می‌کنند.</li><li>برج کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li></ul><h3>${icon('castle')} محاصره</h3><ul><li>نیرو را انتخاب کن و حاشیه سبز بیرون دیوار را لمس کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li></ul><h3>${icon('up')} قوی‌تر شدن</h3><ul><li>صندوق‌ها کارت می‌دهند؛ با کارت و سکه، کارت‌ها را ارتقا بده.</li><li>با کشف مکان‌های تازه صندوق کشف می‌گیری؛ با رسیدن به ۲، ۴، ۷ و ۱۰ مکان، کارت تازه باز می‌کنی.</li></ul><h3>${icon('bolt')} چوب‌شکن</h3><ul><li>نیمه چپ یا راست صفحه را لمس کن (یا کلید ← و →) تا کاراته‌کار تنه را بشکند.</li><li>از شاخه‌ها دور شو و نوار زمان را پر نگه دار؛ ضربه پشت‌سرهم کمبو می‌سازد.</li><li>برای هر بازی سکه و تجربه می‌گیری؛ جایزه در روز برای ۵ بازی اول حساب می‌شود.</li></ul></div>`,actions:[{t:'فهمیدم',cls:'gold',close:1}]})}
+function howPlay(){modal({title:'راهنمای بازی',body:`<div class="how"><h3>${icon('swords')} آوردگاه</h3><ul><li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه‌ای دارد.</li><li>کارتت رو انتخاب کن و بعد محل استقرار نیرو رو در نیمهٔ زمین خودت لمس کن. طلسم‌ها رو می‌تونی هر جای میدان به‌کار ببری.</li><li>برج کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li></ul><h3>${icon('castle')} محاصره</h3><ul><li>نیروت رو انتخاب کن و نقطه‌ای از حاشیهٔ سبز بیرون دیوار رو برای استقرار لمس کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li></ul><h3>${icon('up')} قوی‌تر شدن</h3><ul><li>صندوق‌ها کارت می‌دهند؛ با کارت و سکه، کارت‌ها را ارتقا بده.</li><li>با کشف مکان‌های تازه صندوق کشف می‌گیری؛ با رسیدن به ۲، ۴، ۷ و ۱۰ مکان، کارت تازه باز می‌کنی.</li></ul><h3>${icon('bolt')} چوب‌شکن</h3><ul><li>نیمهٔ چپ یا راست صفحه رو لمس کن (یا کلیدهای ← و → رو بزن) تا کاراته‌کار تبر بزنه.</li><li>حواست به شاخه‌ها باشه و با ضربه‌های پشت‌سرهم کمبو بساز؛ هر ضربه کمی به زمانت اضافه می‌کنه.</li><li>برای هر بازی سکه و تجربه می‌گیری؛ جایزه در روز برای ۵ بازی اول حساب می‌شود.</li></ul></div>`,actions:[{t:'فهمیدم',cls:'gold',close:1}]})}
 function cardTile(k,inDeck){const c=CARDS[k],o=S.cards[k];const need=CARD_UP[o.lvl]||0;const can=o.lvl<CARD_MAX&&o.n>=need;
  return `<button class="ccard ${inDeck?'in':''} ${can?'can':''} ${['sentinel','spark','volley','heal'].includes(k)?'variant v-'+k:''}" data-act="card" data-k="${k}" aria-label="${c.n}، سطح ${fa(o.lvl)}"><span class="cost">${fa(c.cost)}</span><img ${imgAttrs(cardArt(k),{cssWidth:76,eager:inDeck})} alt=""><b>${c.n}</b><span class="lv">سطح ${fa(o.lvl)}</span>${o.lvl<CARD_MAX?`<span class="cprog">${progress(o.n,need,can?'gold':'teal')}<small>${fa(o.n)}/${fa(need)}</small></span>`:`<span class="cprog max">حداکثر</span>`}${can?`<i class="up-badge">${icon('up')}</i>`:''}</button>`}
 function cardSheet(k){const c=CARDS[k],o=S.cards[k],m=1+.1*(o.lvl-1),m2=1+.1*o.lvl,need=CARD_UP[o.lvl]||0,cost=CARD_COST[o.lvl]||0,inDeck=S.deck.includes(k);const can=o.lvl<CARD_MAX&&o.n>=need;
@@ -648,7 +648,7 @@ function cardSheet(k){const c=CARDS[k],o=S.cards[k],m=1+.1*(o.lvl-1),m2=1+.1*o.l
  ${!inDeck?`<h4>جایگزین کدام کارت شود؟</h4><div class="swap">${S.deck.map(d=>`<button class="swap-c" data-swap="${d}"><img ${imgAttrs(cardArt(d),{cssWidth:64,eager:true})} alt=""><small>${CARDS[d].n}</small></button>`).join('')}</div>`:''}`,
  actions:[...(o.lvl<CARD_MAX?[{t:`ارتقا — ${fa(cost)} سکه`,cls:'gold',disabled:!can||S.coins<cost,close:1,fn:()=>cardUp(k)}]:[])]});
  const ov=$('#layer .overlay');$$('[data-swap]',ov).forEach(b=>b.addEventListener('click',()=>{const i=S.deck.indexOf(b.dataset.swap);S.deck[i]=k;save();closeModal();sfx('tap');toast(c.n+' وارد دسته شد');rerender()}))}
-function cardUp(k){const o=S.cards[k],need=CARD_UP[o.lvl],cost=CARD_COST[o.lvl];if(o.n<need||S.coins<cost)return toast('کارت یا سکه کافی نیست.','warn');o.n-=need;S.coins-=cost;o.lvl++;grant({xp:10*o.lvl},true);save();sfx('up');toast(CARDS[k].n+' به سطح '+fa(o.lvl)+' رسید!','ok');rerender()}
+function cardUp(k){const o=S.cards[k],need=CARD_UP[o.lvl],cost=CARD_COST[o.lvl];if(o.n<need||S.coins<cost)return toast('کارت یا سکه کافی نیست.','warn');o.n-=need;S.coins-=cost;o.lvl++;grant({xp:10*o.lvl},true);save();sfx('up');toast(CARDS[k].n+' به سطح کاشف '+fa(o.lvl)+' رسید!','ok');rerender()}
 function makeFoe(){const L=league();return{n:pick(PLAYERS.filter(n=>n!==S.name)),lvl:S.firstBattle?1:foeCardLvl(),league:L}}
 
 /* ---------- چوب‌شکن mini-game (isolated in an iframe) ---------- */
@@ -691,7 +691,7 @@ function genClubToken(sid='global'){
 function simConfirmClubToken(code,sid='global'){
  const C=S.customerClub;const token=(C.tokens||[]).find(x=>x.code===code);
  if(!token)return toast('کد خرید یافت نشد.','warn');
- if(token.state!=='issued')return toast('این کد قبلاً تأیید یا باطل شده است.','warn');
+ if(token.state!=='issued')return toast('این کد قبلاً تأیید یا لغو شده است.','warn');
  if(token.expires<=now())return toast('مهلت استفاده از این کد منقضی شده است. کد تازه بگیر.','warn');
  const day=new Date().toLocaleDateString('en-CA');
  if((C.tokens||[]).some(x=>x.id!==token.id&&x.customer===token.customer&&x.day===day&&x.state==='confirmed'))return toast('خرید پاداش‌دار امروز قبلاً تأیید شده است.','warn');
@@ -760,7 +760,7 @@ function customerClubView(){
      ${isReturning ? `<span class="pill" style="font-size:.7rem;padding:2px 8px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800">مشتری وفادار و بازگشتی</span>` : ''}
     </div>
     <p class="muted" style="font-size:.82rem;margin:0 0 14px;line-height:1.5">
-     خرید حضوری بدون ثبت فاکتور؛ تأیید صندوقدار برای دریافت پاداش کافی است.
+     برای ثبت خرید حضوری، فاکتور لازم نیست؛ کافی است کدت را به صندوقدار نشان بدهی تا خرید را تأیید کند.
     </p>
     ${activeToken ? `
      <div style="width:180px;height:180px;margin:12px auto;background:#fff;padding:8px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center">
@@ -770,7 +770,7 @@ function customerClubView(){
       <code style="font-family:monospace;font-size:1.6rem;font-weight:900;letter-spacing:3px;color:var(--teal2);direction:ltr;background:var(--surface);padding:6px 20px;border-radius:10px;border:1.5px solid var(--teal)">${esc(activeToken.code)}</code>
      </div>
      <p class="muted" style="font-size:.78rem;margin:0 0 14px">
-      این کد تا ۵ دقیقه بعد از صدورش اعتبار داره؛ تا ساعت ${new Date(activeToken.expires).toLocaleTimeString('fa-IR')}
+      کدت تا ۵ دقیقه پس از صدور اعتبار داره و ساعت ${new Date(activeToken.expires).toLocaleTimeString('fa-IR')} منقضی می‌شه.
      </p>
      <div class="row wrap-row" style="gap:10px;justify-content:center">
       <button class="btn ghost sm" data-act="copyClubToken" data-code="${esc(activeToken.code)}">${icon('copy')} کپی کد خرید</button>
@@ -779,7 +779,7 @@ function customerClubView(){
     ` : `
      <div style="padding:16px 0">
       <p style="font-size:.86rem;color:var(--muted);margin-bottom:14px">
-       بعد از خرید حضوری از یکی از کسب‌وکارهای همکار، دکمه زیر رو بزن تا کد یک‌بارمصرف خریدت صادر بشه.
+       بعد از خرید حضوری از یکی از کسب‌وکارهای همکار، دکمه زیر رو بزن تا کدت صادر بشه.
       </p>
       <button class="btn gold" data-act="genClubToken" data-sid="${sid}">
        ${icon('qr')} صدور کد یک‌بارمصرف خرید حضوری
@@ -791,19 +791,19 @@ function customerClubView(){
       ${icon('qr')}
      </div>
      <div style="font-size:.78rem;color:var(--muted);line-height:1.45">
-      <b>اسکن استند کنار صندوق:</b> استند رو اسکن کن تا مستقیم وارد همین صفحه بشی.
+      <b>اسکن استند کنار صندوق:</b> کد QR استند کنار صندوق رو اسکن کن تا وارد باشگاه مشتریان بشی.
      </div>
     </div>
    </div>
   </section>
 
   <section class="card">
-   ${sectionH('پل پاداش: تبدیل سکهٔ بازی به تخفیف کافه', '', 'با ترکیب خرید واقعی و بازی در شهر، کوپن تخفیف ۲۵٪ بگیر.')}
+   ${sectionH('پل پاداش: سکه‌های بازی‌ات رو به تخفیف تبدیل کن', '', 'با ثبت یک خرید حضوری، انجام یک بازی یا کشف مکان و داشتن ۶۰۰ سکه، کوپن تخفیف ۲۵٪ بگیر.')}
    <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:14px">
     <div style="display:flex;flex-direction:column;gap:8px;font-size:.84rem">
      <div style="display:flex;align-items:center;gap:8px;color:${hasPurchase?'var(--teal2)':'var(--muted)'}">
       <span>${hasPurchase ? '✓' : '✗'}</span>
-      <span>حداقل ۱ خرید حضوری تأییدشده در کافه‌ها (${hasPurchase ? 'تأیید شد' : 'هنوز ثبت نشده'})</span>
+      <span>حداقل یک خرید حضوری تأییدشده از کسب‌وکارهای همکار (${hasPurchase ? 'تأیید شد' : 'هنوز ثبت نشده'})</span>
      </div>
      <div style="display:flex;align-items:center;gap:8px;color:${hasGame?'var(--teal2)':'var(--muted)'}">
       <span>${hasGame ? '✓' : '✗'}</span>
@@ -818,7 +818,7 @@ function customerClubView(){
    <button class="btn gold grow" data-act="redeemClubCoupon" style="width:100%;height:46px;justify-content:center" ${canRedeem?'':'disabled'}>
     ${icon('gift')} دریافت کوپن تخفیف ۲۵٪ با کسر ۶۰۰ سکه
    </button>
-   ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">هر ۳ شرط رو کامل کن.</p>` : ''}
+   ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">هر سه شرط رو انجام بده تا کوپن بگیری.</p>` : ''}
   </section>
 
   ${myCoupons.length ? `
@@ -842,7 +842,7 @@ function customerClubView(){
   ` : ''}
 
   <section class="card">
-   ${sectionH('سوابق خریدهای حضوری تاییدشده', '', 'خریدهایی که صندوقدار تایید کرده.')}
+   ${sectionH('سوابق خریدهای حضوری تأییدشده', '', 'خریدهایی که صندوقدار تأیید کرده است.')}
    ${confirmedTokens.length ? `
     <div style="display:flex;flex-direction:column;gap:8px">
      ${confirmedTokens.slice().reverse().map(t=>`
@@ -856,7 +856,7 @@ function customerClubView(){
      `).join('')}
     </div>
    ` : `
-    <p class="muted" style="text-align:center;padding:18px 0;margin:0;font-size:.85rem">هنوز خرید حضوری برات ثبت نشده.</p>
+    <p class="muted" style="text-align:center;padding:18px 0;margin:0;font-size:.85rem">هنوز خرید حضوری تأییدشده‌ای برات ثبت نشده.</p>
    `}
   </section>
  </div>`;
@@ -902,7 +902,7 @@ function partnerHubView(){
      </span>
     </div>
     <p style="margin:0;font-size:.85rem;color:var(--muted);line-height:1.5">
-     ${active ? `اشتراک این کسب‌وکار تا تاریخ ${new Date(active.end).toLocaleDateString('fa-IR')} معتبر است. همه امکانات منو، باشگاه و پنل مدیریت فعال است.` : 'با فعال کردن اشتراک، این بخش هم برات باز می‌شه.'}
+     ${active ? `اشتراک این کسب‌وکار تا ${new Date(active.end).toLocaleDateString('fa-IR')} فعاله و دسترسی به منو، باشگاه مشتریان و پنل مدیریت رو داری.` : 'با فعال کردن اشتراک، این بخش هم برات باز می‌شه.'}
     </p>
    </div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -971,7 +971,7 @@ function partnerHubView(){
        <div style="display:flex;align-items:center;gap:10px">
         <span style="font-weight:900;font-size:.95rem">${fa(inv.amount)} تومان</span>
         ${inv.paid ? `
-         <span class="pill" style="background:var(--teal-soft);color:var(--teal2)">✓ پرداخت آزمایشی شد</span>
+         <span class="pill" style="background:var(--teal-soft);color:var(--teal2)">✓ پرداخت آزمایشی ثبت شد</span>
         ` : inv.canceled ? `
          <span class="pill" style="background:var(--surface3);color:var(--muted)">لغوشده</span>
         ` : `
@@ -1099,7 +1099,7 @@ function chooseMenuPlan(planId,sid){
  M.invoices||=[];
  if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return toast('یک صورتحساب باز دارید؛ ابتدا آن را پرداخت یا لغو کنید.','warn');
  const place=PL[sid]||PLACES.find(x=>x.id===sid);
- modal({title:`انتخاب اشتراک پلن ${p.name}`,body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between;align-items:center"><b>پلن ${esc(p.name)} — ۳۰ روزه</b><span class="pill">${fa(p.price)} تومان</span></div><p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">شروع حضور دیجیتال برای ${esc(place?.n||'کسب‌وکار')} — بدون تمدید خودکار و بدون جریمه انصراف.</p></div><p>با تایید شما، صورتحساب اشتراک ۳۰ روزه در سیستم ثبت می‌شود و می‌توانید بلافاصله آن را به‌صورت آزمایشی پرداخت و فعال کنید.</p><p class="muted" style="font-size:.84rem">${icon('info')} این نسخه محیط آزمایشی است؛ صورتحساب برای تست صادر می‌شود و کسر وجه بانکی واقعی انجام نمی‌شود.</p>`,actions:[{t:'ثبت صورتحساب منو',cls:'gold',close:1,fn:()=>{if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return;const inv={id:'INV-M'+Math.floor(100000+Math.random()*900000),sid,title:`اشتراک ۳۰ روزه منوی دیجیتال — پلن ${p.name}`,plan:p.id,amount:p.price,days:30,paid:false,created:now()};M.invoices.push(inv);save();toast('صورتحساب منو صادر شد؛ آماده پرداخت آزمایشی.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
+ modal({title:`انتخاب اشتراک پلن ${p.name}`,body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between;align-items:center"><b>پلن ${esc(p.name)} — ۳۰ روزه</b><span class="pill">${fa(p.price)} تومان</span></div><p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">شروع حضور دیجیتال برای ${esc(place?.n||'کسب‌وکار')} — بدون تمدید خودکار و بدون جریمه انصراف.</p></div><p>با تأییدت، صورتحساب اشتراک ۳۰روزه ثبت می‌شه؛ بعد می‌تونی پرداخت آزمایشی رو انجام بدی و اشتراک رو فعال کنی.</p><p class="muted" style="font-size:.84rem">${icon('info')} این نسخه آزمایشی است؛ صورتحساب فقط برای تست صادر می‌شود و هیچ مبلغی از حساب بانکی کم نمی‌شود.</p>`,actions:[{t:'ثبت صورتحساب منو',cls:'gold',close:1,fn:()=>{if(M.invoices.some(i=>i.sid===sid&&!i.paid&&!i.canceled))return;const inv={id:'INV-M'+Math.floor(100000+Math.random()*900000),sid,title:`اشتراک ۳۰ روزه منوی دیجیتال — پلن ${p.name}`,plan:p.id,amount:p.price,days:30,paid:false,created:now()};M.invoices.push(inv);save();toast('صورتحساب منو صادر شد؛ آماده پرداخت آزمایشی.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
 }
 function payMenuInvoice(invoiceId){
  const M=S.menuSubscription||={periods:[],invoices:[],version:'MENU-1.0'};
@@ -1108,7 +1108,7 @@ function payMenuInvoice(invoiceId){
  const sid=inv.sid,activePeriods=M.periods.filter(p=>p.sid===sid&&p.end>now());
  const maxEnd=activePeriods.length?Math.max(...activePeriods.map(p=>p.end)):0;
  const start=Math.max(now(),maxEnd),end=start+(inv.days||30)*864e5;
- modal({title:'پرداخت آزمایشی صورتحساب',body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between"><b>${esc(inv.title)}</b><span class="pill" style="font-weight:900;color:var(--teal2)">${fa(inv.amount)} تومان</span></div><p style="margin:8px 0 0;font-size:.86rem;color:var(--muted)">دورهٔ فعال‌سازی: از <b>${new Date(start).toLocaleDateString('fa-IR')}</b> تا <b>${new Date(end).toLocaleDateString('fa-IR')}</b> (${fa(inv.days||30)} روز)</p></div><p>در این شبیه‌ساز، با زدن دکمهٔ زیر پرداخت آزمایشی ثبت شده و منوی دیجیتال فوراً به وضعیت «فعال» درمی‌آید.</p><p class="muted" style="font-size:.84rem">${icon('info')} تراکنش مالی واقعی انجام نمی‌شود.</p>`,actions:[{t:'تأیید پرداخت آزمایشی',cls:'gold',close:1,fn:()=>{if(inv.paid||inv.canceled)return;inv.paid=true;inv.paidAt=now();inv.start=start;inv.end=end;M.periods.push({sid,plan:inv.plan,start,end,invoice:inv.id});save();sfx('coin');toast('پرداخت آزمایشی موفق بود؛ اشتراک منو فعال شد.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
+ modal({title:'پرداخت آزمایشی صورتحساب',body:`<div class="card" style="margin-bottom:12px;background:var(--surface2)"><div class="row" style="justify-content:space-between"><b>${esc(inv.title)}</b><span class="pill" style="font-weight:900;color:var(--teal2)">${fa(inv.amount)} تومان</span></div><p style="margin:8px 0 0;font-size:.86rem;color:var(--muted)">دورهٔ فعال‌سازی: از <b>${new Date(start).toLocaleDateString('fa-IR')}</b> تا <b>${new Date(end).toLocaleDateString('fa-IR')}</b> (${fa(inv.days||30)} روز)</p></div><p>در این شبیه‌ساز، با زدن دکمهٔ زیر پرداخت آزمایشی ثبت شده و منوی دیجیتال فوراً به وضعیت «فعال» درمی‌آید.</p><p class="muted" style="font-size:.84rem">${icon('info')} تراکنش مالی واقعی انجام نمی‌شود.</p>`,actions:[{t:'تأیید پرداخت آزمایشی',cls:'gold',close:1,fn:()=>{if(inv.paid||inv.canceled)return;inv.paid=true;inv.paidAt=now();inv.start=start;inv.end=end;M.periods.push({sid,plan:inv.plan,start,end,invoice:inv.id});save();sfx('coin');toast('پرداخت آزمایشی با موفقیت ثبت شد و اشتراک منو فعال شد.','ok');openMenuSubscriptionHub(sid,'plan')}},{t:'انصراف',cls:'ghost',close:1}]});
 }
 function cancelMenuInvoice(invoiceId){
  const M=S.menuSubscription||={periods:[],invoices:[],version:'MENU-1.0'};
@@ -1374,17 +1374,17 @@ function openMenuSubscriptionHub(sid='cafe1',tab='plan'){
     <div class="m9-status-ic">${icon('store')}</div>
     <div class="m9-status-body">
      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3>${curPlan?`پلن ${esc(curPlan.name)}`:'هنوز اشتراک فعالی ندارید'}</h3><span class="m9-state ${active?'active':''}">${active?'فعال (نمونه)':'فعال نشده'}</span></div>
-     <p>${active?`اعتبار دوره فعلی تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b>؛ بدون تمدید خودکار.`:'یک اشتراک ۳۰ روزه انتخاب کنید تا منوی دیجیتال و لینک اختصاصی فورا فعال شود.'}</p>
+     <p>${active?`اعتبار دوره فعلی تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b>؛ بدون تمدید خودکار.`:'یک اشتراک ۳۰ روزه انتخاب کنید تا منوی دیجیتال و لینک اختصاصی فوراً فعال شود.'}</p>
      ${upcoming.length?`<div style="margin-top:8px;font-size:.82rem;color:var(--teal2)">${icon('check')} دورهٔ بعدی در صف: پلن ${MENU_PLANS.find(x=>x.id===upcoming[0].plan)?.name||upcoming[0].plan} از ${new Date(upcoming[0].start).toLocaleDateString('fa-IR')} تا ${new Date(upcoming[0].end).toLocaleDateString('fa-IR')}</div>`:''}
     </div>
    </div>
    <div style="margin-top:16px">
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><div><b style="font-size:1.05rem">پلن‌های اشتراک منوی دیجیتال</b><small class="muted" style="display:block">دوره‌های ۳۰ روزه؛ بدون قرارداد طولانی‌مدت یا هزینه راه‌اندازی سنگین</small></div></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><div><b style="font-size:1.05rem">پلن‌های اشتراک منوی دیجیتال</b><small class="muted" style="display:block">دوره‌های ۳۰روزه، بدون قرارداد بلندمدت یا هزینهٔ راه‌اندازی</small></div></div>
     <div class="m9-plans">${MENU_PLANS.map(plan=>{const isCur=active&&active.plan===plan.id;return `<div class="m9-plan ${plan.pop?'recommended':''}">${plan.pop?`<span class="m9-plan-ribbon">پیشنهاد ما</span>`:''}<div class="m9-plan-h"><small>${esc(plan.desc)}</small><h3>${esc(plan.name)}</h3></div><div class="m9-plan-price"><b>${fa(plan.price)} <small style="font-size:.85rem;font-weight:400">تومان</small></b><span>برای ۳۰ روز</span></div><button class="btn ${plan.pop?'gold':'ghost'} wide" data-act="mChoosePlan" data-plan="${plan.id}" data-sid="${curSid}">${isCur?'تمدید برای دوره بعد':`انتخاب پلن ${plan.name}`}</button>${isCur?`<div class="m9-plan-cur">${icon('check')} پلن فعلی این کسب‌وکار</div>`:''}<ul>${plan.feats.map(([feat,inc])=>`<li class="${inc?'inc':'exc'}">${inc?icon('check'):icon('close')}<span>${esc(feat)}</span></li>`).join('')}</ul></div>`}).join('')}</div>
    </div>
    <div style="margin-top:20px">
     <b>صورتحساب‌های منوی دیجیتال</b>
-    <div class="m9-invoices">${invoices.length===0?`<div class="empty-state" style="padding:18px;text-align:center;background:var(--surface2);border-radius:14px"><p class="muted" style="margin:0">هنوز صورتحسابی برای این کسب‌وکار صادر نشده است.</p></div>`:''}${invoices.map(inv=>`<div class="m9-inv"><div class="m9-inv-info"><b>${esc(inv.title)}</b><small>شماره: ${esc(inv.id)} — تاریخ: ${new Date(inv.created||now()).toLocaleDateString('fa-IR')}</small></div><div class="m9-inv-amt">${fa(inv.amount)} تومان</div><div>${inv.paid?`<span class="pill" style="background:var(--teal-soft);color:var(--teal2)">${icon('check')} پرداخت آزمایشی شد</span>`:inv.canceled?`<span class="pill" style="background:var(--surface3);color:var(--muted)">لغوشده</span>`:`<div class="m9-inv-acts"><button class="btn gold sm" data-act="mPayInv" data-id="${inv.id}">پرداخت آزمایشی</button><button class="btn ghost sm" data-act="mCancelInv" data-id="${inv.id}">لغو</button></div>`}</div></div>`).join('')}</div>
+    <div class="m9-invoices">${invoices.length===0?`<div class="empty-state" style="padding:18px;text-align:center;background:var(--surface2);border-radius:14px"><p class="muted" style="margin:0">هنوز صورتحسابی برای این کسب‌وکار صادر نشده است.</p></div>`:''}${invoices.map(inv=>`<div class="m9-inv"><div class="m9-inv-info"><b>${esc(inv.title)}</b><small>شماره: ${esc(inv.id)} — تاریخ: ${new Date(inv.created||now()).toLocaleDateString('fa-IR')}</small></div><div class="m9-inv-amt">${fa(inv.amount)} تومان</div><div>${inv.paid?`<span class="pill" style="background:var(--teal-soft);color:var(--teal2)">${icon('check')} پرداخت آزمایشی ثبت شد</span>`:inv.canceled?`<span class="pill" style="background:var(--surface3);color:var(--muted)">لغوشده</span>`:`<div class="m9-inv-acts"><button class="btn gold sm" data-act="mPayInv" data-id="${inv.id}">پرداخت آزمایشی</button><button class="btn ghost sm" data-act="mCancelInv" data-id="${inv.id}">لغو</button></div>`}</div></div>`).join('')}</div>
    </div>
    <p class="note" style="margin-top:16px">${icon('info')} این نسخه محیط شبیه‌ساز است؛ برای تست قابلیت‌های تجاری، می‌توانید بدون کسر هزینهٔ واقعی، اشتراک را ثبت و فعال کنید.</p>`;
   }

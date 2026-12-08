@@ -59,7 +59,7 @@ class CombatSession {
   <button class="b-icon" data-combat-action="pause" aria-label="توقف">${icon("pause")}</button>
 </header>
 <div class="b-score"><span class="b-team foe"><i></i><b id="enemyCombatScore"></b></span><span class="b-phase" id="combatPhase"></span><span class="b-team me"><b id="allyCombatScore"></b><i></i></span></div>
-<div class="b-field" id="combatField"><canvas id="combatCanvas" tabindex="0" role="img" aria-label="میدان نبرد؛ کارتت رو انتخاب کن و محل استقرار رو لمس کن"></canvas><div class="b-toast hide" id="fieldToast" role="status"></div>${arena ? "" : `<div class="b-zoom"><button data-combat-action="zoomin" aria-label="بزرگ‌نمایی">${icon("plus")}</button><button data-combat-action="zoomout" aria-label="کوچک‌نمایی">${icon("minus")}</button><button data-combat-action="center" aria-label="مرکز میدان">${icon("focus")}</button></div>`}</div>
+<div class="b-field" id="combatField"><canvas id="combatCanvas" tabindex="0" role="img" aria-label="میدان نبرد؛ کارتت رو انتخاب کن و بعد محل استقرار نیرو رو لمس کن"></canvas><div class="b-toast hide" id="fieldToast" role="status"></div>${arena ? "" : `<div class="b-zoom"><button data-combat-action="zoomin" aria-label="بزرگ‌نمایی">${icon("plus")}</button><button data-combat-action="zoomout" aria-label="کوچک‌نمایی">${icon("minus")}</button><button data-combat-action="center" aria-label="مرکز میدان">${icon("focus")}</button></div>`}</div>
 <footer class="b-tray"><div class="b-hint" id="combatInstruction"></div><div class="b-hand" id="combatHand"></div><div class="b-meter" id="combatMeterRow"></div><div class="sr-only" id="combatLive" aria-live="polite"></div></footer>
 <div class="b-modal hide" id="combatModal"></div>
 </section>`);
@@ -96,7 +96,7 @@ class CombatSession {
     };
     this.raf = requestAnimationFrame(loop);
     this.canvas.focus({preventScroll:true});
-    this.notify(arena ? "کارت را انتخاب کن، بعد نیمهٔ پایین میدان را لمس کن." : "نیرو را انتخاب کن و حاشیهٔ سبز بیرون دیوار را لمس کن.", 3600);
+    this.notify(arena ? "کارتت رو انتخاب کن و بعد محل استقرار رو در نیمهٔ خودت لمس کن." : "نیروت رو انتخاب کن و برای استقرار، نقطه‌ای از حاشیهٔ سبز بیرون دیوار رو لمس کن.", 3600);
   }
   mul(team, k) {
     if (team === 1) return 1 + 0.1 * (this.foeLvl - 1);
@@ -134,7 +134,7 @@ class CombatSession {
     let text = this.mode === "arena" ? "یک کارت انتخاب کن" : "یک نیرو انتخاب کن";
     if (this.selected !== null) {
       const k = this.mode === "arena" ? this.hand[this.selected] : ARMY[this.selected].k;
-      text = CARDS[k].n + " — " + (this.mode === "arena" ? (CARDS[k].spell ? "هر جای میدان را هدف بگیر" : "نیمهٔ خودت را لمس کن") : "بیرون دیوار را لمس کن");
+      text = CARDS[k].n + " — " + (this.mode === "arena" ? (CARDS[k].spell ? "هر جای میدان را هدف بگیر" : "نیمهٔ زمین خودت را لمس کن") : "بیرون دیوار را لمس کن");
     }
     $("#combatInstruction", this.root).textContent = text;
   }
@@ -144,7 +144,7 @@ class CombatSession {
     this.modal = $("#combatModal", this.root);
     this.modal.classList.remove("hide");
     const arena = this.mode === "arena";
-    this.modal.innerHTML = `<div class="b-dialog" role="dialog" aria-modal="true" aria-label="توقف"><h2>${help ? "راهنما" : "نبرد متوقف شد"}</h2><ul class="b-rules">${arena ? "<li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه دارد.</li><li>نیرو فقط در نیمه خودت؛ طلسم همه‌جا.</li><li>برج‌های کناری = ۱ تاج، برج وسط = ۳ تاج و پیروزی.</li><li>در ۹۰ ثانیه آخر، اکسیر دو برابر می‌شه.</li>" : "<li>نیروها را بیرون دیوار مستقر کن.</li><li>۵۰٪ تخریب، نابودی تالار و تخریب کامل: هر کدام یک ستاره.</li><li>غول جلو، کمانداران و جادوگر پشت سرش.</li><li>با کشیدن جابه‌جا کن؛ با دو انگشت زوم کن.</li>"}</ul><button class="btn gold wide" data-combat-action="resume">ادامه نبرد</button><div class="b-dialog-row"><button class="btn ghost" data-combat-action="sound">صدا: ${S.sound ? "روشن" : "خاموش"}</button><button class="btn ghost danger" data-combat-action="end">تسلیم و پایان</button></div></div>`;
+    this.modal.innerHTML = `<div class="b-dialog" role="dialog" aria-modal="true" aria-label="توقف"><h2>${help ? "راهنما" : "نبرد متوقف شد"}</h2><ul class="b-rules">${arena ? "<li>اکسیر خودکار پر می‌شود؛ هر کارت هزینه دارد.</li><li>نیروها را در نیمهٔ زمین خودت مستقر کن؛ طلسم‌ها را می‌توانی هر جای میدان به‌کار ببری.</li><li>هر برج کناری یک تاج دارد؛ با نابود کردن برج وسط، سه تاج می‌گیری و برنده می‌شی.</li><li>در ۹۰ ثانیهٔ پایانی، اکسیرت دو برابر سریع‌تر پر می‌شه.</li>" : "<li>نیروها رو در ناحیهٔ سبز، بیرون دیوارها مستقر کن.</li><li>برای هرکدام از این هدف‌ها یک ستاره می‌گیری: ۵۰٪ تخریب، نابودی تالار یا تخریب کامل پایگاه.</li><li>غول رو جلو بفرست و کماندارها و جادوگر رو پشت سرش نگه دار.</li><li>برای جابه‌جایی میدان بکش و برای بزرگ‌نمایی یا کوچک‌نمایی از دو انگشت استفاده کن.</li>"}</ul><button class="btn gold wide" data-combat-action="resume">ادامه نبرد</button><div class="b-dialog-row"><button class="btn ghost" data-combat-action="sound">صدا: ${S.sound ? "روشن" : "خاموش"}</button><button class="btn ghost danger" data-combat-action="end">تسلیم و پایان</button></div></div>`;
     setTimeout(() => $('[data-combat-action="resume"]', this.modal)?.focus(), 20);
   }
   finish(reason) {
@@ -431,7 +431,7 @@ class CombatSession {
     ) {
       this.overtime = true;
       this.limit += 60;
-      this.notify("اضافه‌وقت؛ اولین تاج، پیروزی را تعیین می‌کند.", 3000);
+      this.notify("مرگ ناگهانی؛ اولین تاج برندهٔ نبرد را مشخص می‌کند.", 3000);
       return;
     }
     this.finish("time");
@@ -661,7 +661,7 @@ class CombatSession {
       if (!c.spell) {
         if (y < this.arenaMinY(x))
           return this.notify(
-            "نیرو فقط در نیمهٔ خودی مستقر می‌شود؛ با افتادن برج حریف، همان مسیر باز می‌شود.",
+            "نیروها فقط در نیمهٔ زمین خودت مستقر می‌شن؛ با نابودی برج حریف، مسیر روبه‌روش باز می‌شه.",
           );
         if (y < 490 && Math.min(Math.abs(x - 150), Math.abs(x - 450)) > 34)
           return this.notify("روی رودخانه نمی‌شود؛ روی پل یا کنار آن بزن.");
@@ -688,7 +688,7 @@ class CombatSession {
       sfx("tap");
     } else {
       if (this.reserves[this.selected] <= 0)
-        return this.notify("این نوع نیرو تمام شده است.");
+        return this.notify("از این نیرو چیزی باقی نمونده.");
       const p = this.uniso(x, y);
       if (p.x < -10 || p.y < -10 || p.x > 32 || p.y > 32)
         return this.notify("روی زمین سبز میدان بزن.");

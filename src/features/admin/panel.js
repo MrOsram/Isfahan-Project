@@ -204,7 +204,7 @@ function renderTab(tab = currentTab){
   b.classList.toggle('locked', isLocked);
   b.setAttribute('aria-disabled', isLocked ? 'true' : 'false');
   b.setAttribute('role', 'tab');
-  b.title = isLocked ? 'برای دسترسی به این بخش، ابتدا اشتراک منوی دیجیتال را فعال کنید.' : '';
+  b.title = isLocked ? 'برای استفاده از این بخش، ابتدا اشتراک منوی دیجیتال را فعال کن.' : '';
  });
 
  if(!active && tab !== 'plan'){
@@ -232,8 +232,8 @@ function renderPlanTab(container){
   <div class="sub-gating-banner">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
    <div>
-    <strong>دسترسی به پنل مدیریت محدود است:</strong>
-    این کسب‌وکار در حال حاضر اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به بخش‌های مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، لطفا یکی از پلن‌های ۳۰ روزه زیر را انتخاب و فعال کنید.
+    <strong>دسترسی به پنل مدیریت فعلاً غیرفعال است:</strong>
+    این کسب‌وکار در حال حاضر اشتراک فعال منوی دیجیتال ندارد. برای دسترسی به بخش‌های مدیریت محصولات، قالب منو، کد QR و باشگاه مشتریان، لطفاً یکی از پلن‌های ۳۰روزهٔ زیر را انتخاب و فعال کنید.
    </div>
   </div>` : '';
 
@@ -250,7 +250,7 @@ function renderPlanTab(container){
     <p>
      ${active
        ? `اعتبار اشتراک فعلی شما تا <b>${new Date(active.end).toLocaleDateString('fa-IR')}</b> است (بدون تمدید اجباری).`
-       : 'با فعال‌سازی یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فورا در دسترس مشتریان قرار می‌گیرد.'}
+       : 'با فعال‌سازی یکی از پلن‌های زیر، منوی دیجیتال، لینک اختصاصی و کد QR فوراً در دسترس مشتریان قرار می‌گیرد.'}
     </p>
     ${upcoming.length ? `<div style="margin-top:10px;font-size:.84rem;color:var(--teal-ink);font-weight:800">
       دورهٔ بعدی رزرو شده در صف: پلن ${PLANS.find(p=>p.id===upcoming[0].plan)?.name||upcoming[0].plan} از ${new Date(upcoming[0].start).toLocaleDateString('fa-IR')} تا ${new Date(upcoming[0].end).toLocaleDateString('fa-IR')}
@@ -265,7 +265,7 @@ function renderPlanTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">پلن‌های اشتراک ۳۰ روزه منوی دیجیتال</h2>
-     <p class="card-subtitle">دوره ۳۰ روزه مستقل، بدون تمدید اجباری، همراه با صف‌بندی خودکار دوره‌ها</p>
+     <p class="card-subtitle">دورهٔ ۳۰روزهٔ مستقل، بدون تمدید اجباری؛ دوره‌های بعدی هم به‌صورت خودکار در صف قرار می‌گیرند.</p>
     </div>
    </div>
    <div class="plans-grid">
@@ -299,8 +299,8 @@ function renderPlanTab(container){
   <div class="card">
    <div class="card-header">
     <div>
-     <h2 class="card-title">صورتحساب‌ها و تاریخچه پرداخت</h2>
-     <p class="card-subtitle">صورتحساب‌های صادرشده برای ${esc(store.name)} · امکان تست پرداخت و فعال‌سازی فوری</p>
+     <h2 class="card-title">صورتحساب‌ها و سوابق پرداخت</h2>
+     <p class="card-subtitle">صورتحساب‌های ${esc(store.name)}؛ امکان پرداخت آزمایشی و فعال‌سازی فوری.</p>
     </div>
    </div>
    <div class="table-responsive">
@@ -326,7 +326,7 @@ function renderPlanTab(container){
          <td data-th="تاریخ صدور">${new Date(inv.created || now()).toLocaleDateString('fa-IR')}</td>
          <td data-th="وضعیت">
           ${inv.paid
-            ? `<span class="pill active">✓ پرداخت آزمایشی انجام شد</span>`
+            ? `<span class="pill active">✓ پرداخت آزمایشی ثبت شد</span>`
             : inv.canceled
             ? `<span class="pill danger">لغو شده</span>`
             : `<span class="pill gold">در انتظار پرداخت</span>`}
@@ -446,7 +446,7 @@ function payInvoiceSim(invId){
     </div>
    </div>
    <p style="margin:0;font-size:.82rem;color:var(--muted);line-height:1.5">
-    💡 این پرداخت به‌صورت شبیه‌سازی است و تراکنش بانکی واقعی انجام نمی‌شود. بعد از تایید، دوره منو ثبت می‌شود.
+    💡 این پرداخت به‌صورت شبیه‌سازی است و تراکنش بانکی واقعی انجام نمی‌شود. بعد از تأیید، دورهٔ اشتراک منو ثبت می‌شود.
    </p>
   `,
   actions: [
@@ -1171,7 +1171,7 @@ function renderQrTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">کد QR و استند اختصاصی منو</h2>
-     <p class="card-subtitle">کد QR را دانلود کنید یا قالب استند رومیزی را مستقیم برای چاپ بفرستید</p>
+     <p class="card-subtitle">کد QR را دانلود کنید یا طرح استند رومیزی را برای چاپ آماده کنید.</p>
     </div>
    </div>
 
@@ -1226,7 +1226,7 @@ function renderQrTab(container){
 
  document.getElementById('printStandBtn')?.addEventListener('click', () => {
   const printWin = window.open('', '_blank');
-  if(!printWin) return toast('لطفا اجازه باز شدن پنجره جدید را در مرورگر بدهید.', 'warn');
+  if(!printWin) return toast('لطفاً اجازه دهید پنجرهٔ چاپ در مرورگر باز شود.', 'warn');
   let fontCss = '';
   try { for(const sh of document.styleSheets) for(const r of sh.cssRules) if(r instanceof CSSFontFaceRule) fontCss += r.cssText + '\n'; } catch(_){}
   printWin.document.write(`
@@ -1352,7 +1352,7 @@ function renderClubTab(container){
    <div class="card-header">
     <div>
      <h2 class="card-title">کد QR ثابت کنار صندوق (ویژه مشتریان)</h2>
-     <p class="card-subtitle">این کد QR را چاپ کرده یا روی پیشخوان صندوق قرار دهید تا مشتریان با اسکن آن وارد صفحه باشگاه کافه شوند و کد خرید بگیرند.</p>
+     <p class="card-subtitle">این کد QR را چاپ کنید و کنار صندوق بگذارید. مشتری‌ها با اسکن آن وارد باشگاه مشتریان می‌شوند و می‌توانند کد خرید بگیرند.</p>
     </div>
    </div>
    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--surface2);padding:18px;border-radius:var(--r);border:1px dashed var(--line)">
@@ -1397,7 +1397,7 @@ function renderClubTab(container){
     </div>
    </div>
    <div style="background:var(--surface2);padding:14px;border-radius:var(--r);border:1px solid var(--line);margin-bottom:14px;font-size:.85rem;line-height:1.6">
-    <p style="margin:0 0 8px"><b>قوانین همکاری تجاری:</b> خرید حضوری با کد مشتری مشمول هیچ‌گونه کارمزد یا کمیسیون پلتفرم نیست. کمیسیون سفارش‌های آنلاین ۵٪ است. تسویه حساب‌ها پس از تأیید تحویل سفارش انجام می‌گردد.</p>
+    <p style="margin:0 0 8px"><b>قوانین همکاری تجاری:</b> برای خرید حضوری با کد مشتری، کارمزد یا کمیسیونی دریافت نمی‌شود. کمیسیون سفارش‌های آنلاین ۵٪ است و تسویه‌حساب پس از تأیید تحویل سفارش انجام می‌شود.</p>
     <div style="display:flex;align-items:center;gap:8px">
      <span class="pill ${acceptance ? 'active' : ''}">${acceptance ? '✓ شرایط همکاری پذیرفته شده است' : 'شرایط هنوز ثبت نشده'}</span>
      ${acceptance ? `<small class="muted">پذیرنده: ${esc(acceptance.name)}</small>` : ''}
@@ -1422,8 +1422,8 @@ function renderClubTab(container){
   <div class="card">
    <div class="card-header">
     <div>
-     <h2 class="card-title">سوابق خریدهای حضوری تأییدشده</h2>
-     <p class="card-subtitle">لیست خریدهایی که در این کافه/فروشگاه با موفقیت تأیید شده‌اند</p>
+     <h2 class="card-title">سوابق خرید حضوری تأییدشده</h2>
+     <p class="card-subtitle">خریدهایی که صندوقدار این کافه یا فروشگاه تأیید کرده است.</p>
     </div>
    </div>
    ${confirmed.length ? `
@@ -1471,13 +1471,13 @@ function renderClubTab(container){
   if(!rawCode) return;
   const token = club.tokens.find(t => t.code === rawCode);
   if(!token){
-   return toast('کد خرید پیدا نشد؛ لطفا کد را دوباره بررسی کنید.', 'danger');
+   return toast('کد خرید پیدا نشد؛ لطفاً دوباره بررسی‌اش کنید.', 'danger');
   }
   if(token.sid !== currentSid && token.sid !== 'global'){
    return toast('این کد برای فروشگاه دیگری است.', 'danger');
   }
   if(token.state !== 'issued'){
-   return toast('این کد قبلاً تأیید یا باطل شده است.', 'warn');
+   return toast('این کد قبلاً تأیید یا لغو شده است.', 'warn');
   }
   if(token.expires <= now()){
    return toast('مهلت استفاده از این کد منقضی شده است. مشتری باید کد جدید دریافت کند.', 'danger');
@@ -1545,7 +1545,7 @@ function renderClubTab(container){
         t.revokedAt = now();
         club.visits = club.visits.filter(v => !(v.code === t.code && v.sid === currentSid));
         saveState();
-        toast('تایید خرید لغو شد.');
+        toast('تأیید خرید لغو شد.');
         renderClubTab(container);
       } }
      ]
