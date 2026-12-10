@@ -210,7 +210,7 @@ function readyItems(){rollDay();const L=[];
   L.push({ic:'store',t:'اشتراک منوی کافه',s:'فعال‌سازی پلن ۳۰ روزه',act:'partner',a:'data-sid="cafe1"',k:'gold'});
  }
  return L}
-function readyStrip(){const L=readyItems();if(!L.length)return'';return `<section class="ready" aria-label="کارهای آماده"><div class="ready-h"><b>کارهای آماده</b><small>${fa(L.length)} مورد</small></div><div class="hscroll ready-list">${L.map(x=>`<button class="ready-it ${x.k}" data-act="${x.act}" ${x.a}><span class="ri-ic">${x.img?`<img ${imgAttrs(x.img,{cssWidth:32,eager:true})} alt="">`:icon(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('')}</div></section>`}
+function readyStrip(){const L=readyItems();if(!L.length)return'';return `<section class="ready" aria-label="کارهای آماده"><div class="ready-h"><b>کارهای آماده</b><small class="count">${fa(L.length)} مورد</small></div><div class="hscroll ready-list">${L.map(x=>`<button class="ready-it ${x.k}" data-act="${x.act}" ${x.a}><span class="ri-ic">${x.img?`<img ${imgAttrs(x.img,{cssWidth:32,eager:true})} alt="">`:icon(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span><i class="ri-go">${icon('chevl')}</i></button>`).join('')}</div></section>`}
 
 /* ---------- chests ---------- */
 function chestSlots(){const any=S.chests.some(Boolean);return `<div class="chests">${S.chests.map((c,i)=>{if(!c)return `<div class="chest empty" aria-label="جای صندوق خالی"><span>${icon('plus')}</span></div>`;const T=CHEST_T[c.t];
@@ -278,12 +278,12 @@ function cafeRestaurantsSection(){
   </div>
  </section>`;
 }
-function renderHome(){rollDay();const el=$('#scr-home');const rec=recommend();
+function renderHome(){rollDay();const el=$('#scr-home');const rec=recommend();const LV=lvlInfo();
  const here=PLACES.find(p=>unlockedPlace(p)&&dist(p)<=18&&!visitedToday(p.id));
  const top=here?{p:here,why:['همین‌جایی']}:rec.length?rec[(S.recSkip||0)%Math.min(rec.length,5)]:null;
  const q=activeQuest();
  el.innerHTML=`<div class="wrap home">
- <div class="greet"><div><small>${greetWord()}${S.streak.n>1?` — ${icon('fire')} ${fa(S.streak.n)} روز پیاپی`:''}</small><h1>${esc(S.name||'کاشف')}، امروز کجا بریم؟</h1></div></div>
+ <div class="greet"><div class="greet-main"><small>${greetWord()}${S.streak.n>1?` — ${icon('fire')} ${fa(S.streak.n)} روز پیاپی`:''}</small><h1>${esc(S.name||'کاشف')}، امروز کجا بریم؟</h1></div><div class="greet-lvl" aria-label="سطح کاشف"><div class="gl-top"><b>سطح ${fa(LV.l)}</b><small>${fa(LV.x)} از ${fa(LV.need)} تجربه</small></div><i class="xpbar"><i style="width:${Math.round(LV.x/LV.need*100)}%"></i></i></div></div>
  ${readyStrip()}
  <div class="home-grid">
   ${top?heroPlace(top,!!here):`<article class="card empty-state hero-place"><div class="es-ic">${icon('check')}</div><h2>فعلاً پیشنهاد تازه‌ای نداریم</h2><p>فردا دوباره سر بزن؛ تا اون موقع می‌تونی مأموریت‌ها رو انجام بدی یا وارد نبرد بشی.</p></article>`}
@@ -301,8 +301,8 @@ function renderHome(){rollDay();const el=$('#scr-home');const rec=recommend();
 }
 function heroPlace(top,here){const p=top.p,r=placeRewards(p),d=dist(p);const first=!S.visits[p.id];
  return `<article class="card hero-place" style="--c:${CATS[p.cat].c}"><div class="hp-img">${p.img?`<img ${imgAttrs(A[p.img],{cssWidth:380,sizes:'(max-width: 700px) calc(100vw - 32px), 380px',priority:true})} alt="">`:`<div class="hp-ph">${icon(CATS[p.cat].ic)}</div>`}<span class="tag">${icon(here?'pin':'sparkle')} ${here?'همین‌جایی':visitedCount()?'پیشنهاد امروز':'قدم اول'}</span>${first?`<span class="tag chest-tag"><img ${imgAttrs(A.chest,{cssWidth:24,eager:true})} alt="">صندوق کشف</span>`:''}</div>
- <div class="hp-body">${catTag(p)}<h2>${p.n}</h2><p>${p.d}</p>
- <div class="meta"><span>${icon('walk')} ${here?'رسیده‌ای':fmtDist(d)+' — حدود '+fa(walkMin(d))+' دقیقه پیاده'}</span>${top.why.map(w=>`<span class="why">${w}</span>`).join('')}</div>
+ <div class="hp-body"><div class="hp-tags">${catTag(p)}${top.why.map(w=>`<span class="why">${w}</span>`).join('')}</div><h2>${p.n}</h2><p>${p.d}</p>
+ <div class="meta"><span>${icon('walk')} ${here?'رسیده‌ای':fmtDist(d)+' — حدود '+fa(walkMin(d))+' دقیقه پیاده'}</span></div>
  <div class="hp-rw"><small>پاداش ثبت حضور</small>${rewardChips({xp:r.xp,coins:r.coins,dp:r.dp})}</div>
  <div class="row">${here?`<button class="btn gold grow" data-act="checkin" data-id="${p.id}">${icon('pin')} ثبت حضور</button>`:`<button class="btn gold grow" data-act="openPlace" data-id="${p.id}">${icon('nav')} مسیر روی نقشه</button>`}<button class="btn ghost" data-act="placeInfo" data-id="${p.id}">درباره</button>${here?'':`<button class="icon-btn soft" data-act="nextRec" aria-label="پیشنهاد دیگر" title="پیشنهاد دیگر">${icon('refresh')}</button>`}</div></div></article>`}
 function playCard(){const L=league();const lg=LEAGUES[L],nx=LEAGUES[L+1];const ready=S.chests.filter(c=>c&&(c.st==='ready'||(c.st==='open'&&c.end<=now()))).length;const opening=S.chests.find(c=>c&&c.st==='open'&&c.end>now());const first=S.combat.arena.played+S.combat.siege.played===0;
