@@ -315,6 +315,174 @@ async function run() {
       await page.click(".chop-x");
     });
 
+    await step("Chop countdown swallows all gameplay input until the round begins", async () => {
+      await page.click('[data-act="chop"]');
+      const frame = page.frameLocator(".chop-fr");
+      await frame.locator("#startCard").waitFor({ state: "visible", timeout: 10000 });
+      const played = () =>
+        page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "{}").chop?.played ?? 0, SAVE_KEY);
+      const playedBefore = await played();
+
+      // Record the countdown number sequence and every moment the countdown becomes visible.
+      await frame.locator("#gameStage").evaluate(() => {
+        window.__countSeq = [];
+        window.__countdownShows = 0;
+        const num = document.getElementById("countNum");
+        new MutationObserver(() => {
+          window.__countSeq.push(num.textContent);
+        }).observe(num, { childList: true, characterData: true, subtree: true });
+        new MutationObserver(() => {
+          if (!document.getElementById("countdown").classList.contains("hidden")) window.__countdownShows++;
+        }).observe(document.getElementById("countdown"), { attributes: true, attributeFilter: ["class"] });
+      });
+      const snap = () =>
+        frame.locator("#gameStage").evaluate(() => ({
+          score: document.getElementById("score").textContent,
+          combo: document.getElementById("combo").textContent,
+          tower: document.querySelector("#gameStage .boards").innerHTML,
+          over: document.getElementById("gameOver").classList.contains("hidden"),
+          countdown: document.getElementById("countdown").classList.contains("hidden"),
+          tap: document.getElementById("tapHint").classList.contains("hidden"),
+        }));
+      // Input sent while the countdown is up must leave every gameplay observable untouched.
+      const assertIgnored = (before, after, what) => {
+        assert.equal(after.score, before.score, `${what}: score changed during the countdown`);
+        assert.equal(after.combo, before.combo, `${what}: combo changed during the countdown`);
+        assert.equal(after.tower, before.tower, `${what}: tree segments changed during the countdown`);
+        assert.equal(after.over, before.over, `${what}: game over fired during the countdown`);
+        assert.equal(after.tap, before.tap, `${what}: tap hint changed during the countdown`);
+      };
+      // Send a burst of clicks on both sides plus the chop keys; only inputs provably sent while the
+      // countdown is still up are asserted (if it ends mid-burst, later taps belong to the live round).
+      const burst = async (before, label) => {
+        let clicks = 0;
+        let keys = 0;
+        for (const point of [
+          { x: 60, y: 300 },
+          { x: 330, y: 300 },
+          { x: 60, y: 420 },
+          { x: 330, y: 420 },
+          { x: 195, y: 360 },
+          { x: 120, y: 240 },
+        ]) {
+          if ((await snap()).countdown) break;
+          // force: dispatch immediately — actionability waits must not eat the countdown window.
+          await frame.locator("#gameStage").click({ position: point, force: true });
+          const after = await snap();
+          if (after.countdown) break;
+          assertIgnored(before, after, `${label} click ${clicks + 1}`);
+          clicks++;
+        }
+        for (const key of ["ArrowLeft", "ArrowRight", "a", "d", "Enter", " "]) {
+          if ((await snap()).countdown) break;
+          await page.keyboard.press(key);
+          const after = await snap();
+          if (after.countdown) break;
+          assertIgnored(before, after, `${label} key ${JSON.stringify(key)}`);
+          keys++;
+        }
+        assert.ok(
+          clicks >= 3 && keys >= 2,
+          `${label}: expected an input burst during the countdown, got ${clicks} clicks / ${keys} keys`,
+        );
+      };
+
+      // Start: exactly one countdown, even if the Start button fires again immediately.
+      await frame.locator("#startBtn").click();
+      await frame.locator("#startBtn").evaluate((el) => el.click());
+      await frame.locator("#countdown:not(.hidden)").waitFor({ state: "visible", timeout: 5000 });
+      const before = await snap();
+      assert.equal(before.countdown, false, "the countdown must be visible right after Start");
+      assert.equal(before.over, true, "no result card yet");
+      assert.equal(before.score, "۰", "score must start at zero");
+      assert.equal(before.combo, "×۱", "combo must start at ×1");
+      assert.equal(await played(), playedBefore, "showing the countdown must not post a game over");
+      await burst(before, "start countdown");
+
+      // The countdown still runs ۳→۲→۱ to completion, exactly once, and posts nothing.
+      await frame.locator("#countdown.hidden").waitFor({ state: "attached", timeout: 8000 });
+      const counts = await frame
+        .locator("#gameStage")
+        .evaluate(() => window.__countSeq.filter((v, i, a) => i === 0 || v !== a[i - 1]));
+      assert.deepEqual(counts, ["۳", "۲", "۱"], "the countdown must run ۳→۲→۱ normally after ignored input");
+      assert.equal(
+        await frame.locator("#gameStage").evaluate(() => window.__countdownShows),
+        1,
+        "the Start button must start exactly one countdown",
+      );
+      assert.equal(await played(), playedBefore, "countdown input must not finish the game");
+
+      // Only after the round officially starts does input reach the engine.
+      const live = await snap();
+      assert.equal(live.over, true, "the round starts with no result card");
+      assert.equal(live.tap, false, "the tap hint marks a running round");
+      await page.keyboard.press("ArrowLeft");
+      await page.waitForTimeout(60);
+      const afterKey = await snap();
+      assert.notDeepEqual(
+        { tower: afterKey.tower, over: afterKey.over },
+        { tower: live.tower, over: live.over },
+        "the first keyboard chop after the countdown must register",
+      );
+      const beforeClick = await snap();
+      await frame.locator("#gameStage").click({ position: { x: 330, y: 360 }, force: true });
+      await page.waitForTimeout(60);
+      const afterClick = await snap();
+      assert.notDeepEqual(
+        { tower: afterClick.tower, score: afterClick.score, over: afterClick.over },
+        { tower: beforeClick.tower, score: beforeClick.score, over: beforeClick.over },
+        "a click after the countdown must register",
+      );
+      // Stray Enter/Space during the live round must not spawn a second countdown.
+      await page.keyboard.press("Enter");
+      await page.keyboard.press(" ");
+      await page.waitForTimeout(150);
+      assert.equal(
+        await frame.locator("#gameStage").evaluate(() => window.__countdownShows),
+        1,
+        "no key during a live round may start another countdown",
+      );
+
+      // The round then ends exactly as before: result card plus one posted game-over.
+      await frame.locator("#gameOver:not(.hidden)").waitFor({ state: "visible", timeout: 15000 });
+      assert.equal(await played(), playedBefore + 1, "a finished round must post exactly one game over");
+
+      // Retry: same countdown, same immunity, same normal ۳→۲→۱, exactly one countdown.
+      await frame.locator("#gameStage").evaluate(() => {
+        window.__countSeq = [];
+        window.__countdownShows = 0;
+      });
+      await frame.locator("#retryBtn").click();
+      await frame.locator("#countdown:not(.hidden)").waitFor({ state: "visible", timeout: 5000 });
+      const retryBefore = await snap();
+      assert.equal(retryBefore.countdown, false, "Retry must show a countdown");
+      assert.equal(retryBefore.over, true, "Retry hides the result card first");
+      assert.equal(retryBefore.score, "۰", "the retry countdown restarts the score display at zero");
+      await burst(retryBefore, "retry countdown");
+      await frame.locator("#countdown.hidden").waitFor({ state: "attached", timeout: 8000 });
+      const retryCounts = await frame
+        .locator("#gameStage")
+        .evaluate(() => window.__countSeq.filter((v, i, a) => i === 0 || v !== a[i - 1]));
+      assert.deepEqual(retryCounts, ["۳", "۲", "۱"], "the retry countdown must run ۳→۲→۱ normally");
+      assert.equal(
+        await frame.locator("#gameStage").evaluate(() => window.__countdownShows),
+        1,
+        "one Retry press must start exactly one countdown",
+      );
+      assert.equal(await played(), playedBefore + 1, "retry countdown input must not post a game over");
+      const retryLive = await snap();
+      assert.equal(retryLive.tap, false, "the retry round is live after its countdown");
+      await frame.locator("#gameStage").click({ position: { x: 60, y: 360 }, force: true });
+      await page.waitForTimeout(60);
+      const retryAfter = await snap();
+      assert.notDeepEqual(
+        { tower: retryAfter.tower, over: retryAfter.over },
+        { tower: retryLive.tower, over: retryLive.over },
+        "input must register after the retry countdown too",
+      );
+      await page.click(".chop-x");
+    });
+
     await step("arena lazy-loads combat, deploys a card, and settles surrender rewards", async () => {
       await page.click('#scr-battle [data-act="battle"][data-mode="arena"]');
       await page.waitForSelector("#battle #combatCanvas", { timeout: 15000 });
@@ -357,7 +525,8 @@ async function run() {
       const saved = await readSave(page);
       assert.equal(saved.name, "کاشف تست");
       assert.ok(saved.coins >= 525, "Admin saveState() must not clobber game coins");
-      assert.equal(saved.chop.played, 1, "Admin saveState() must not clobber Chop stats");
+      // 1 finished round in the Chop step + 1 in the countdown-immunity step (both post before admin saves).
+      assert.equal(saved.chop.played, 2, "Admin saveState() must not clobber Chop stats");
       assert.ok(saved.menuProducts.cafe1.some((p) => p.title === "چای زعفرانی تست" && p.price === 45000));
       assert.ok(saved.menuSubscription.periods.some((p) => p.sid === "cafe1"));
       await admin.locator("#storeSelect").selectOption("food1");
