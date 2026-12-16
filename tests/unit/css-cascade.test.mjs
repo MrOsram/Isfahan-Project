@@ -21,10 +21,27 @@ function inlineImports(file, stack = new Set()) {
 }
 
 test("split CSS preserves the exact original rule order and cascade", async () => {
-  const combined = inlineImports(path.join(ROOT, "src/styles/index.css")).replace(/@font-face\{[^}]+\}\s*/g, "");
+  const indexSource = fs
+    .readFileSync(path.join(ROOT, "src/styles/index.css"), "utf8")
+    .replace(/@import\s+["']\.\/11-community-polish\.css["'];?\s*/g, "");
+  const combined = indexSource
+    .replace(/@import\s+["']([^"']+)["'];?/g, (_, rel) =>
+      inlineImports(path.resolve(path.dirname(path.join(ROOT, "src/styles/index.css")), rel)),
+    )
+    .replace(/@font-face\{[^}]+\}\s*/g, "");
   const { code } = await esbuild.transform(combined, { loader: "css", minify: true });
   const hash = crypto.createHash("sha256").update(code).digest("hex");
   assert.equal(hash, ORIGINAL_CASCADE_SHA256, "CSS rules or cascade order drifted from the original build");
+});
+
+test("community polish layer loads last and minifies cleanly", async () => {
+  const indexSource = fs.readFileSync(path.join(ROOT, "src/styles/index.css"), "utf8");
+  const imports = [...indexSource.matchAll(/@import\s+["']([^"']+)["'];?/g)].map((m) => m[1]);
+  assert.equal(imports[imports.length - 1], "./11-community-polish.css");
+  const full = inlineImports(path.join(ROOT, "src/styles/index.css"));
+  assert.ok(!/base64,[A-Za-z0-9+/=]{5000,}/.test(full));
+  const { code } = await esbuild.transform(full, { loader: "css", minify: true });
+  assert.ok(code.includes(".club-loyalty-hero"));
 });
 
 test("font partial keeps swap rendering and shared WOFF2 files", () => {
