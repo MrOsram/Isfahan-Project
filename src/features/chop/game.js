@@ -187,8 +187,8 @@ function exitGameMode() {
   } catch {}
 }
 tg?.BackButton?.onClick(async () => {
-  if (!state?.playing) return;
-  if (await ask('می‌خوای این دور رو تموم کنی؟ نتیجه و جایزه بر اساس امتیازی که تا الان گرفتی حساب می‌شه.') && state?.playing) finish('بازی متوقف شد');
+  if (!inputLive()) return;
+  if (await ask('می‌خوای این دور رو تموم کنی؟ نتیجه و جایزه بر اساس امتیازی که تا الان گرفتی حساب می‌شه.') && inputLive()) finish('بازی متوقف شد');
 });
 
 function tone(freq = 220, duration = .05, type = 'sine', volume = .035) {
@@ -219,6 +219,11 @@ const gameScene = stage.querySelector('.game-scene'), fxEls = () => stage.queryS
    twice from one gesture — which is why the screen (and not a loose "is the card hidden?" check) gates startRound(). */
 const SCREEN = { LOBBY: 'lobby', COUNTDOWN: 'countdown', ROUND: 'round', OVER: 'over' };
 let screen = SCREEN.LOBBY, counting = false, countTimer = 0;
+/* Player input is only live inside a round that has actually begun. The countdown seeds the engine
+   (state.playing is already true so the tower stands behind 3→2→1), so state.playing alone cannot tell
+   the countdown from live play — every input path must consult the screen, and hit() enforces this
+   itself so no pathway can slip past the listeners. */
+const inputLive = () => screen === SCREEN.ROUND && !counting && !!state?.playing;
 
 function clearBoard() {                          // wipe round visuals without touching the engine
   renderedKey = ''; ending = false; stage.classList.remove('ko', 'fury', 'frozen'); effectsKey = ''; effectsEl.innerHTML = '';
@@ -382,7 +387,7 @@ function commit(next) {                         // single entry point for engine
 }
 
 function hit(side, ev) {
-  if (!state?.playing) return;
+  if (!inputLive()) return;                    // countdown/lobby/result card: no gameplay action may enter the engine
   tapHint.classList.add('hidden');
   const before = state.actions, t = Math.max(lastEngineT, Math.round(tapTime(ev) - sessionStartedPerf));
   lastEngineT = t;
@@ -546,7 +551,7 @@ startBtn.onclick = () => startRound();
 /* Taps are taken from `click`, i.e. a complete press-and-release, so a gesture that turns into a scroll or a swipe
    never fires a hit; the stage handler only taps while a round is actually running. */
 stage.addEventListener('click', e => {
-  if (!e.isTrusted || !state?.playing) return;
+  if (!e.isTrusted || !inputLive()) return;
   if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button, a, dialog')) return;
   const r = stage.getBoundingClientRect();
   hit(e.clientX - r.left < r.width / 2 ? -1 : 1, e);
@@ -558,12 +563,12 @@ addEventListener('keydown', e => {
     e.preventDefault(); startRound();
     return;
   }
-  if (!state?.playing) return;
+  if (!inputLive()) return;
   if (k === 'arrowleft' || k === 'a') hit(-1, e);
   if (k === 'arrowright' || k === 'd') hit(1, e);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (state?.playing) finish('بازی متوقف شد') }
+  if (document.hidden) { if (inputLive()) finish('بازی متوقف شد') }
   else applyDayNight();
 });
 // Inside the app iframe, defer reload to the parent (parent waits until .chop-ov closes).
