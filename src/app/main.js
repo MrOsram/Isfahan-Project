@@ -1,6 +1,6 @@
 import "./../styles/index.css";
 import { A, CA, IMGSZ } from "../data/assets.js";
-import { PLACES, PL, QUESTS, CITY, CITIES, CATS, INTERESTS, QUIZ, OFFERS, PLAYERS, FRIENDS, FEED } from "../data/content.js";
+import { PLACES, PL, QUESTS, CITY, CITIES, CATS, INTERESTS, QUIZ, OFFERS, PLAYERS, FEED } from "../data/content.js";
 import { BT, BASE_LAYOUT, TH_DP, LEAGUES, CHEST_T, CARD_UP, CARD_COST, CARD_MAX, START_CARDS, LOCKED_CARDS, CARDS, SIEGE_GENERIC_RUIN, SIEGE_RUINS, cardArt, arenaBuildingLevel, typeOf, dpFor } from "../data/rules.js";
 import { BUILDING_ART } from "../data/building-art.js";
 import { IC, INT_ART, ICONS, icon, intArt, trophyIcon, crownRow, starRow } from "../data/icons.js";
@@ -12,6 +12,7 @@ import { initChopController, openChop, isChopOpen } from "../features/chop/contr
 import { initAdminController, openEmbeddedAdminPanel, closeEmbeddedAdminPanel, isAdminPanelOpen } from "../features/admin/controller.js";
 import { initAutoUpdate, registerUpdateGuard } from "../shared/updater.js";
 import { avifReady, imgAttrs, bgUrl, pickUrl, pickCandidate, isImageReady, loadDecodedImage, warmImages, hydrateStaticImages } from "../shared/image.js";
+import { renderClubView, setFeedFilter, setFeedSort } from "../features/community/index.js";
 
 let activeCombat = null;
 
@@ -722,9 +723,6 @@ function combatClosed(){renderHUD();rerender();updateDots()}
 /* ---------- club: ranking, community, profile ---------- */
 
 let rankMode='trophy';
-function board(){const seed=seeded(42);const me={n:S.name||'تو',me:1,tr:S.trophies,dp:S.dp,lv:plLvl()};
- const others=PLAYERS.slice(0,11).map((n,i)=>({n,tr:Math.round(40+seed()*900+i*20),dp:Math.round(10+seed()*260),lv:2+Math.floor(seed()*9)}));
- return[...others,me].sort((a,b)=>rankMode==='trophy'?b.tr-a.tr:b.dp-a.dp)}
 let currentClubSid='cafe1',currentSubBizSid='cafe1';
 function copyText(txt,label='متن'){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>toast(`${label} کپی شد.`,'ok')).catch(()=>toast(`${label}: ${txt}`,'info'))}else toast(`${label}: ${txt}`,'info')}
 function genClubToken(sid='global'){
@@ -761,155 +759,6 @@ function redeemClubCoupon(){
  C.coupons=Array.isArray(C.coupons)?C.coupons:[];
  C.coupons.push({id:'CP-'+Math.random().toString(36).slice(2,10),code,title:'کوپن تخفیف ۲۵٪ کافه و کسب‌وکار',pct:25,issuedAt:now(),expires:now()+7*864e5,used:false});
  save();toast('کوپن ۲۵٪ آماده شد؛ ۶۰۰ سکه از موجودی‌ات کم شد.','ok');rerender();
-}
-function customerClubView(){
- const C=S.customerClub,sid='global';
- const activeToken=(C.tokens||[]).find(t=>t.customer===C.customer&&t.state==='issued'&&t.expires>now());
- const confirmedTokens=(C.tokens||[]).filter(t=>t.customer===C.customer&&t.state==='confirmed');
- const myCoupons=(C.coupons||[]).filter(c=>!c.used&&c.expires>now());
- const hasPurchase=confirmedTokens.length>0;
- const hasGame=(S.combat?.arena?.played>0||S.combat?.siege?.played>0||Object.keys(S.visits||{}).length>0);
- const hasCoins=(S.coins||0)>=600;
- const canRedeem=hasPurchase&&hasGame&&hasCoins;
- const isReturning=confirmedTokens.length>1;
- return `<div class="club-feed" style="gap:16px">
-  <section class="card" style="background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--line);padding:18px">
-   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-    <div>
-     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-      <span style="display:inline-flex;padding:4px;border-radius:8px;background:var(--gold-soft);color:var(--gold-ink)">${icon('gift')}</span>
-      <h2 style="margin:0;font-size:1.15rem;font-weight:900">باشگاه مشتریان</h2>
-     </div>
-     <p class="muted" style="margin:0;font-size:.84rem">کد مشتری اختصاصی: <code style="font-family:monospace;font-weight:800;color:var(--teal2);direction:ltr;background:var(--surface3);padding:2px 8px;border-radius:6px">${esc(C.customer)}</code></p>
-    </div>
-    <span class="pill" style="background:var(--teal-soft);color:var(--teal2);font-weight:800;font-size:.78rem">عضویت باشگاهت فعاله</span>
-   </div>
-   <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;text-align:center">
-    <div style="background:var(--surface);padding:10px;border-radius:10px;border:1px solid var(--line)">
-     <span class="muted" style="font-size:.76rem;display:block">خریدهای ثبت‌شده</span>
-     <strong style="font-size:1.3rem;color:var(--teal2);font-weight:900">${fa(confirmedTokens.length)}</strong>
-    </div>
-    <div style="background:var(--surface);padding:10px;border-radius:10px;border:1px solid var(--line)">
-     <span class="muted" style="font-size:.76rem;display:block">کوپن‌های تخفیف</span>
-     <strong style="font-size:1.3rem;color:var(--gold-ink);font-weight:900">${fa(myCoupons.length)}</strong>
-    </div>
-    <div style="background:var(--surface);padding:10px;border-radius:10px;border:1px solid var(--line)">
-     <span class="muted" style="font-size:.76rem;display:block">سکه‌های بازی</span>
-     <strong style="font-size:1.3rem;color:var(--gold-ink);font-weight:900">${fa(S.coins)}</strong>
-    </div>
-   </div>
-  </section>
-
-  <section class="card">
-   ${sectionH('ثبت خرید حضوری', '', 'کد خریدت رو به صندوقدار هرکدام از کسب‌وکارهای همکار نشون بده.')}
-   <div style="background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center">
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-     <b style="font-size:1rem;color:var(--text)">کد خرید همگانی باشگاه مشتریان</b>
-     <span class="pill" style="font-size:.7rem;padding:2px 8px">معتبر در همهٔ همکاران</span>
-     ${isReturning ? `<span class="pill" style="font-size:.7rem;padding:2px 8px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800">مشتری بازگشتی</span>` : ''}
-    </div>
-    <p class="muted" style="font-size:.82rem;margin:0 0 14px;line-height:1.5">
-     برای ثبت خرید حضوری، فاکتور لازم نیست؛ کدت رو به صندوقدار نشون بده تا خرید رو تأیید کنه.
-    </p>
-    ${activeToken ? `
-     <div style="width:180px;height:180px;margin:12px auto;background:#fff;padding:8px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center">
-      ${qrSvg(activeToken.code)}
-     </div>
-     <div style="margin:12px 0">
-      <code style="font-family:monospace;font-size:1.6rem;font-weight:900;letter-spacing:3px;color:var(--teal2);direction:ltr;background:var(--surface);padding:6px 20px;border-radius:10px;border:1.5px solid var(--teal)">${esc(activeToken.code)}</code>
-     </div>
-     <p class="muted" style="font-size:.78rem;margin:0 0 14px">
-      این کد تا ۵ دقیقه پس از صدور معتبره؛ ساعت ${new Date(activeToken.expires).toLocaleTimeString('fa-IR')} منقضی می‌شه.
-     </p>
-     <div class="row wrap-row" style="gap:10px;justify-content:center">
-      <button class="btn ghost sm" data-act="copyClubToken" data-code="${esc(activeToken.code)}">${icon('copy')} کپی کد خرید</button>
-      <button class="btn teal sm" data-act="simConfirmClubToken" data-code="${esc(activeToken.code)}" data-sid="${sid}">${icon('check')} شبیه‌سازی تأیید خرید توسط صندوقدار</button>
-     </div>
-    ` : `
-     <div style="padding:16px 0">
-      <p style="font-size:.86rem;color:var(--muted);margin-bottom:14px">
-       بعد از خرید حضوری، دکمهٔ زیر رو بزن تا کدت رو به صندوقدار نشون بدی.
-      </p>
-      <button class="btn gold" data-act="genClubToken" data-sid="${sid}">
-       ${icon('qr')} صدور کد یک‌بارمصرف خرید حضوری
-      </button>
-     </div>
-    `}
-    <div style="margin-top:14px;background:var(--surface);border-radius:10px;padding:12px;border:1px solid var(--line);text-align:start;display:flex;align-items:center;gap:10px">
-     <div style="width:34px;height:34px;border-radius:8px;background:var(--teal-soft);color:var(--teal2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      ${icon('qr')}
-     </div>
-     <div style="font-size:.78rem;color:var(--muted);line-height:1.45">
-      <b>اسکن استند کنار صندوق:</b> کد QR کنار صندوق رو اسکن کن تا به باشگاه مشتریان بپیوندی.
-     </div>
-    </div>
-   </div>
-  </section>
-
-  <section class="card">
-   ${sectionH('با سکه‌های بازی کوپن نمایشی بگیر', '', 'برای کوپن ۲۵٪، خرید حضوری ثبت‌شده داشته باش، یک بازی انجام بده یا مکانی رو کشف کن و دست‌کم ۶۰۰ سکه داشته باش.')}
-   <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:14px">
-    <div style="display:flex;flex-direction:column;gap:8px;font-size:.84rem">
-     <div style="display:flex;align-items:center;gap:8px;color:${hasPurchase?'var(--teal2)':'var(--muted)'}">
-      <span>${hasPurchase ? '✓' : '✗'}</span>
-      <span>یک خرید حضوری از کسب‌وکارهای همکار (${hasPurchase ? 'ثبت شده' : 'هنوز ثبت نشده'})</span>
-     </div>
-     <div style="display:flex;align-items:center;gap:8px;color:${hasGame?'var(--teal2)':'var(--muted)'}">
-      <span>${hasGame ? '✓' : '✗'}</span>
-      <span>یک بازی انجام بده یا مکانی رو کشف کن (${hasGame ? 'انجام دادی' : 'هنوز انجام ندادی'})</span>
-     </div>
-     <div style="display:flex;align-items:center;gap:8px;color:${hasCoins?'var(--teal2)':'var(--muted)'}">
-      <span>${hasCoins ? '✓' : '✗'}</span>
-      <span>دست‌کم ۶۰۰ سکه داشته باش (موجودی فعلی: ${fa(S.coins)} سکه)</span>
-     </div>
-    </div>
-   </div>
-   <button class="btn gold grow" data-act="redeemClubCoupon" style="width:100%;height:46px;justify-content:center" ${canRedeem?'':'disabled'}>
-    ${icon('gift')} دریافت کوپن نمایشی ۲۵٪ (۶۰۰ سکه)
-   </button>
-   <p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">این کدها فقط نمایشی‌اند و در خرید واقعی اعتبار ندارند.</p>
-   ${!canRedeem ? `<p class="muted" style="font-size:.76rem;margin-top:8px;text-align:center">هر سه شرط رو کامل کن تا کوپن بگیری.</p>` : ''}
-  </section>
-
-  ${myCoupons.length ? `
-   <section class="card">
-    ${sectionH('کوپن‌های تخفیفت', `<span class="pill active">${fa(myCoupons.length)} کوپن</span>`)}
-    <div style="display:flex;flex-direction:column;gap:10px">
-     ${myCoupons.map(cp=>`
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--teal);border-radius:10px;gap:8px;flex-wrap:wrap">
-       <div>
-        <b style="font-size:.92rem;display:block">${esc(cp.title)}</b>
-        <small class="muted" style="font-size:.76rem">اعتبار تا ${new Date(cp.expires).toLocaleDateString('fa-IR')}</small>
-       </div>
-       <div style="display:flex;align-items:center;gap:8px">
-        <code style="font-family:monospace;font-weight:900;font-size:1.05rem;color:var(--teal2);direction:ltr;background:var(--surface);padding:4px 10px;border-radius:6px;border:1px dashed var(--line)">${esc(cp.code)}</code>
-        <button class="btn ghost sm" data-act="copyClubCoupon" data-code="${esc(cp.code)}">${icon('copy')} کپی</button>
-       </div>
-      </div>
-     `).join('')}
-    </div>
-   </section>
-  ` : ''}
-
-  <section class="card">
-   ${sectionH('سوابق خرید حضوری', '', 'خریدهایی که صندوقدار تأیید کرده.')}
-   ${confirmedTokens.length ? `
-    <div style="display:flex;flex-direction:column;gap:8px">
-     ${confirmedTokens.slice().reverse().map(t=>`
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:10px;font-size:.85rem;gap:8px">
-       <div>
-        <b>${esc(PL[t.sid]?.n || t.sid)}</b>
-        <small class="muted" style="display:block;font-size:.74rem">${new Date(t.confirmedAt || t.issuedAt).toLocaleString('fa-IR')} — کد: ${esc(t.code)}</small>
-       </div>
-       <span class="pill" style="background:var(--teal-soft);color:var(--teal2);font-weight:800;font-size:.72rem">✓ تأییدشده</span>
-      </div>
-     `).join('')}
-    </div>
-   ` : `
-    <p class="muted" style="text-align:center;padding:18px 0;margin:0;font-size:.85rem">هنوز خرید حضوری‌ای برات ثبت نشده.</p>
-   `}
-  </section>
- </div>`;
 }
 let partnerHubTab='all';
 function partnerHubView(){
@@ -1081,19 +930,9 @@ function partnerQuickCheckout(planId, sid){
 }
 
 function renderClub(){const el=$('#scr-club');const sub=SUB.club==='rank'?'rank':SUB.club==='customer'?'customer':'feed';
- el.innerHTML=`<div class="wrap club"><div class="club-top">${seg('club',[['feed','تجربه‌ها','camera'],['rank','رتبه‌بندی و دوستان','trophy'],['customer','باشگاه مشتریان','gift']],sub)}</div>${sub==='rank'?rankView():sub==='customer'?customerClubView():communityView()}</div>`}
+ el.innerHTML=renderClubView({S,sub,rankMode,plLvl,seeded,sectionH})}
 function renderPartner(){const el=$('#scr-partner');if(!el)return;
  el.innerHTML=`<div class="wrap partner-page"><div class="sec-h wrap-h" style="margin-bottom:14px"><div><h2>پنل و اشتراک همکاران</h2><p>خرید پلن، مدیریت منو و باشگاه کسب‌وکار شما در یک صفحهٔ کامل و مجزا</p></div><div class="head-actions"><button class="btn ghost sm" data-act="goHome">${icon('arrow')} بازگشت به خانه</button></div></div>${partnerHubView()}</div>`}
-function rankView(){const b=board();
- return `<div class="club-grid"><section class="card">${sectionH('جدول برترین‌ها',`<div class="mini-seg"><button class="${rankMode==='trophy'?'on':''}" data-act="rankMode" data-k="trophy">کاپ</button><button class="${rankMode==='dp'?'on':''}" data-act="rankMode" data-k="dp">کشف</button></div>`,rankMode==='trophy'?'نمونهٔ نمایشی — بر اساس کاپ نبردها':'نمونهٔ نمایشی — فقط امتیاز کشف حضوری؛ پیروزی‌ها حساب نمی‌شوند')}
- <ol class="board">${b.map((x,i)=>`<li class="${x.me?'me':''} ${i<3?'top'+(i+1):''}"><span class="rk">${fa(i+1)}</span><span class="av">${esc(x.n).slice(0,1)}</span><span class="bn"><b>${esc(x.n)}${x.me?' (تو)':''}</b><small>سطح ${fa(x.lv)}</small></span><strong>${rankMode==='trophy'?trophyIcon()+fa(x.tr):IC.hex+fa(x.dp)}</strong></li>`).join('')}</ol>
- <p class="muted">${icon('info')} بازیکنان این جدول نمونه‌اند؛ رتبه‌بندی آنلاین در نسخهٔ سروری فعال می‌شود.</p></section>
- <section class="card">${sectionH('دوستان','','نمونهٔ نمایشی — نبرد دوستانه کاپ کم و زیاد نمی‌کند')}${FRIENDS.map(f=>`<div class="friend"><span class="av ${f.on?'on':''}">${f.n.slice(0,1)}</span><div><b>${f.n}</b><small>سطح ${fa(f.lv)} — ${fa(f.tr)} کاپ — ${f.on?'آنلاین':'آفلاین'}</small></div><button class="btn ghost sm" data-act="friendly" data-n="${f.n}" data-lv="${f.lv}">${icon('swords')} نبرد</button></div>`).join('')}
- <div class="soon"><span>${icon('users')}</span><div><b>گروه‌ها و رقابت تیمی</b><small>به‌زودی: گروه کاشفان، مأموریت مشترک و لیگ تیمی محله‌ها.</small></div></div></section></div>`}
-function communityView(){const mine=S.posts.slice().reverse();
- return `<div class="club-feed"><section class="card share"><span class="sh-ic">${icon('camera')}</span><div><h2>تجربه‌ات را به اشتراک بگذار</h2><p>عکس و چند خط از مکانی که دیده‌ای بفرست. پس از بررسی منتشر می‌شود و ۵ امتیاز کشف می‌گیری.</p></div><button class="btn gold" data-act="post">${icon('camera')} ثبت تجربه</button></section>
- ${mine.length?`<section class="card">${sectionH('ارسال‌های تو','','در نسخهٔ نمایشی، بررسی پس از حدود ۲۰ ثانیه شبیه‌سازی می‌شود.')}${mine.map(p=>`<div class="my-post">${p.img?`<img ${imgAttrs(p.img,{cssWidth:64})} alt="">`:`<span class="ph">${icon('book')}</span>`}<div><b>${PL[p.pl].n}</b><p>${esc(p.t)}</p></div><span class="status ${p.st}">${p.st==='ok'?'منتشر شد':p.st==='rej'?'رد شد':'در انتظار بررسی'}</span></div>`).join('')}</section>`:''}
- <section class="feed">${[...S.posts.filter(p=>p.st==='ok').map(p=>({u:S.name||'تو',pl:p.pl,src:p.img,t:p.t,l:0,mine:1,id:p.id})),...FEED.map((f,i)=>({...f,src:A[f.img],id:'f'+i}))].map(f=>`<article class="post card">${f.src?`<div class="post-img"><img ${imgAttrs(f.src,{cssWidth:380})} alt=""></div>`:''}<div class="post-b"><div class="post-u"><span class="av">${esc(f.u).slice(0,1)}</span><b>${esc(f.u)}</b></div><p>${esc(f.t)}</p><div class="post-f"><button class="link" data-act="openPlace" data-id="${f.pl}">${icon('pin')}${PL[f.pl].n}</button>${f.mine?'<span class="muted">تجربهٔ تو</span>':`<button class="like ${S.likes[f.id]?'on':''}" data-act="like" data-id="${f.id}" aria-pressed="${!!S.likes[f.id]}" aria-label="پسندیدن">${icon('heart')} ${fa(f.l+(S.likes[f.id]?1:0))}</button>`}</div></div></article>`).join('')}</section></div>`}
 function renderMe(){const el=$('#scr-me');const L=lvlInfo();const st=S.combat;
  el.innerHTML=`<div class="wrap me-page"><section class="card profile"><div class="pf-top"><span class="avatar big"><img ${imgAttrs(A.hero,{cssWidth:72,eager:true})} alt=""><i class="lvl">${fa(L.l)}</i></span><div class="pf-n"><h2>${esc(S.name||'کاشف')}</h2><small>سطح ${fa(L.l)} — ${fa(L.x)} از ${fa(L.need)} تجربه تا سطح بعد</small>${progress(L.x,L.need,'teal')}</div><button class="btn ghost sm" data-act="editProfile">ویرایش</button></div>
  <div class="pf-stats"><div><b>${fa(visitedCount())}</b><small>مکان کشف‌شده</small></div><div><b>${faD(S.walk/1000)}</b><small>کیلومتر پیاده</small></div><div><b>${fa(Object.values(S.quiz).filter(Boolean).length)}</b><small>پاسخ درست</small></div><div><b>${fa(st.arena.wins+st.siege.wins)}</b><small>پیروزی</small></div></div>
@@ -1614,9 +1453,10 @@ const ACT={selectBase:t=>selectBase(t.dataset.id),clearBase:()=>clearBaseSelecti
  shareMenu:t=>{const sid=t.dataset.id,p=PL[sid]||PLACES.find(x=>x.id===sid),url=menuUrl(sid);if(navigator.share)navigator.share({title:`منوی دیجیتال ${p?.n||''}`,text:`منوی دیجیتال ${p?.n||''} در پلتفرم شهر اصفهان`,url}).catch(()=>{});else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url);toast('لینک منوی دیجیتال کپی شد.','ok')}else toast('لینک منو: '+url)},
  chop:()=>openChop(),chest:t=>chestAct(+t.dataset.i),battle:t=>startBattle(t.dataset.mode),friendly:t=>startBattle('arena',{friendly:true,foe:{n:t.dataset.n,lvl:clamp(Math.round(+t.dataset.lv/2),1,6),league:league()}}),
  card:t=>cardSheet(t.dataset.k),building:t=>buildingSheet(t.dataset.id),collectAll:()=>collectAll(),daily:()=>takeDaily(),
- rankMode:t=>{rankMode=t.dataset.k;rerender()},like:t=>{S.likes[t.dataset.id]=!S.likes[t.dataset.id];save();rerender()},post:t=>postForm(t.dataset.id),
+ rankMode:t=>{rankMode=t.dataset.k;rerender()},feedFilter:t=>{setFeedFilter(t.dataset.k);rerender()},feedSort:t=>{setFeedSort(t.dataset.k);rerender()},like:t=>{S.likes[t.dataset.id]=!S.likes[t.dataset.id];save();rerender()},post:t=>postForm(t.dataset.id),
  changeClubSid:t=>{currentClubSid=t.dataset.sid;rerender()},
  changeSubBiz:t=>{const sid=t.dataset.sid||'cafe1';if(S)S.currentSubBizSid=sid;currentSubBizSid=sid;save();rerender();},
+ copyClubId:t=>copyText(t.dataset.code,'کد مشتری اختصاصی'),
  genClubToken:t=>genClubToken(t.dataset.sid),
  copyClubToken:t=>copyText(t.dataset.code,'کد یک‌بارمصرف خرید'),
  simConfirmClubToken:t=>simConfirmClubToken(t.dataset.code,t.dataset.sid),
