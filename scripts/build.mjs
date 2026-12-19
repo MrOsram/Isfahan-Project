@@ -224,6 +224,7 @@ export async function buildSite({ prod = true, outDir: requestedOutDir, siteUrl:
     entryNames: "[name]-[hash]",
     chunkNames: "[name]-[hash]",
     target: ["es2020", "chrome90", "firefox90", "safari15"],
+    charset: "utf8",
     minify: prod,
     sourcemap: prod ? false : "linked",
     legalComments: "none",

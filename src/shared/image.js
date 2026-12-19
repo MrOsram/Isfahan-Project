@@ -193,7 +193,7 @@ export function hydrateStaticImages(root = typeof document !== "undefined" ? doc
   });
 }
 
-// Shared decoded-Image pool: warm-up and Canvas rendering reuse the exact same Image instance,
+// Shared decoded-Image pool: warm-up, SVG sprites and Canvas rendering reuse the exact same Image instance,
 // preventing duplicate fetches/decodes even when the browser HTTP cache is disabled.
 const imagePool = new Map();
 
@@ -206,6 +206,59 @@ export function acquireImage(url) {
     imagePool.set(url, im);
   }
   return im;
+}
+
+export function isImageReady(url) {
+  if (!url) return false;
+  const im = imagePool.get(url);
+  return !!(im && im.complete && im.naturalWidth > 0);
+}
+
+export function loadDecodedImage(url) {
+  if (!url || typeof Image === "undefined") return Promise.resolve(false);
+  const im = acquireImage(url);
+  if (im.complete && im.naturalWidth > 0) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(!!ok);
+    };
+    im.addEventListener("load", () => finish(im.naturalWidth > 0), { once: true });
+    im.addEventListener("error", () => finish(false), { once: true });
+    if (typeof im.decode === "function") {
+      im.decode().then(
+        () => finish(im.naturalWidth > 0),
+        () => {
+          if (im.complete) finish(im.naturalWidth > 0);
+        },
+      );
+    }
+  });
+}
+
+/** Pick candidate URL + pixel width; when preferCached is true, reuse an already-decoded >= width variant. */
+export function pickCandidate(ref, cssWidth = 96, { avif = avifOk, preferCached = false } = {}) {
+  const entry = resolveImage(ref);
+  const target = Math.max(1, Math.round(cssWidth * currentDpr()));
+  if (!entry) return { url: ref || "", width: target, ready: isImageReady(ref) };
+  const list = candidatesFor(entry, avif);
+  let chosen = list[list.length - 1];
+  for (const item of list) {
+    if (item[0] >= target) {
+      chosen = item;
+      break;
+    }
+  }
+  if (preferCached && !isImageReady(chosen[1])) {
+    for (const item of list) {
+      if (item[0] >= chosen[0] && isImageReady(item[1])) {
+        return { url: item[1], width: item[0], ready: true };
+      }
+    }
+  }
+  return { url: chosen[1], width: chosen[0], ready: isImageReady(chosen[1]) };
 }
 
 export function warmSpecUrls(specs) {
